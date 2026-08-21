@@ -1,0 +1,502 @@
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { crosswordCategories, getDailyLevel } from '../data/crosswords';
+import { StatusBar } from 'expo-status-bar';
+import { getUnlockedLevels, getLevelStars, getCoins, setCoins as updateCoinsStorage, getLastLoginDate, setLastLoginDate, setUnlockedLevelsStorage } from '../utils/storage';
+import Onboarding from '../components/Onboarding';
+import { useAppStore, loadSettings } from '../store/useAppStore';
+import AdBanner from '../components/AdBanner';
+import { bannerAdUnitId, rewarded, loadAds, RewardedAdEventType, AdEventType } from '../utils/ads';
+import * as Haptics from 'expo-haptics';
+import * as StoreReview from 'expo-store-review';
+import { Themes } from '../theme';
+
+export default function LevelSelection() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { currentTheme } = useAppStore();
+  const activeColors = Themes[currentTheme].colors;
+  const [unlockedLevels, setUnlockedLevels] = useState<string[]>(['easy-1']);
+  const [levelStars, setLevelStars] = useState<Record<string, number>>({});
+  const [coins, setCoins] = useState<number>(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      const loadData = async () => {
+        await loadSettings();
+        const unlocked = await getUnlockedLevels();
+        const stars = await getLevelStars();
+        const currentCoins = await getCoins();
+        
+        let unlockedChanged = false;
+        crosswordCategories.forEach(cat => {
+          if (cat.levels.length > 0) {
+            const firstId = cat.levels[0].id;
+            if (!unlocked.includes(firstId)) {
+              unlocked.push(firstId);
+              unlockedChanged = true;
+            }
+          }
+        });
+        
+        if (unlockedChanged) {
+          await setUnlockedLevelsStorage(unlocked);
+        }
+
+        setUnlockedLevels(unlocked);
+        setLevelStars(stars);
+        setCoins(currentCoins);
+
+        // Daily Login Reward logic
+        const d = new Date();
+        const todayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const lastLogin = await getLastLoginDate();
+        if (lastLogin !== todayStr) {
+          const reward = 20;
+          await updateCoinsStorage(currentCoins + reward);
+          setCoins(currentCoins + reward);
+          await setLastLoginDate(todayStr);
+          alert(`ყოველდღიური საჩუქარი!\nთქვენ დაგერიცხათ +${reward} მონეტა 🎁`);
+        }
+
+        // Store Review Logic
+        const completedCount = Object.keys(stars).length;
+        if (completedCount === 5 || completedCount === 20 || completedCount === 50) {
+          if (await StoreReview.hasAction()) {
+            setTimeout(() => {
+              StoreReview.requestReview();
+            }, 1000);
+          }
+        }
+      };
+      loadData();
+      
+      // Load ads on focus
+      loadAds();
+    }, [])
+  );
+
+  const watchAdForCoins = () => {
+    if (rewarded && rewarded.loaded) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      
+      let unsubscribeEarned: (() => void) | null = null;
+      let unsubscribeClosed: (() => void) | null = null;
+
+      const cleanup = () => {
+        if (typeof unsubscribeEarned === 'function') {
+          unsubscribeEarned();
+          unsubscribeEarned = null;
+        }
+        if (typeof unsubscribeClosed === 'function') {
+          unsubscribeClosed();
+          unsubscribeClosed = null;
+        }
+      };
+
+      const earnedEventType = (RewardedAdEventType && RewardedAdEventType.EARNED_REWARD) || 'rewarded_earned_reward';
+      const closedEventType = (AdEventType && AdEventType.CLOSED) || 'closed';
+
+      unsubscribeEarned = rewarded?.addAdEventListener(earnedEventType as any, async () => {
+        try {
+          const currentCoins = await getCoins();
+          const newCoins = currentCoins + 50;
+          setCoins(newCoins);
+          await updateCoinsStorage(newCoins);
+          alert("გილოცავთ! თქვენ დაგერიცხათ 50 მონეტა 🎉");
+        } catch (e) {
+          console.error("Error updating coins from ad:", e);
+        }
+      }) || null;
+
+      unsubscribeClosed = rewarded?.addAdEventListener(closedEventType as any, () => {
+        try {
+          rewarded?.load();
+        } catch (e) {}
+        cleanup();
+      }) || null;
+      
+      try {
+        rewarded?.show();
+      } catch (error) {
+        console.error("Error showing rewarded ad:", error);
+        alert("შეცდომა რეკლამის გაშვებისას. სცადეთ მოგვიანებით.");
+        cleanup();
+      }
+    } else {
+      alert("რეკლამა ჯერ არ ჩატვირთულა. ვცდილობთ თავიდან ჩატვირთვას...");
+      try {
+        rewarded?.load();
+      } catch (e) {}
+    }
+  };
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
+      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <View style={[styles.header, { backgroundColor: activeColors.headerBackground }]}>
+        <View style={styles.headerTop}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, marginRight: 10 }}>
+            <View style={styles.topLeft}>
+              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/settings')}>
+                <Text style={styles.settingsIcon}>⚙️</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/stats')}>
+                <Text style={styles.settingsIcon}>📊</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/wheel')}>
+                <Text style={styles.settingsIcon}>🎡</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/shop')}>
+                <Text style={styles.settingsIcon}>🎨</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.shopBtn} onPress={watchAdForCoins}>
+                <Text style={styles.shopIcon}>🎁 +50</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+          <View style={styles.coinBadge}>
+            <Text style={styles.coinIcon}>💰</Text>
+            <Text style={styles.coinText}>{coins}</Text>
+          </View>
+        </View>
+        
+        <View style={styles.profileSection}>
+          <Text style={[styles.title, { color: activeColors.text }]}>ქართული კროსვორდი</Text>
+          <View style={styles.badgeContainer}>
+            <Text style={styles.badgeText}>
+              {Object.keys(levelStars).length >= 100 ? '🦉 გენიოსი' : 
+               Object.keys(levelStars).length >= 50 ? '🧠 მოაზროვნე' : 
+               Object.keys(levelStars).length >= 10 ? '🔍 მაძიებელი' : '🥚 დამწყები'}
+            </Text>
+          </View>
+        </View>
+        <Text style={[styles.subtitle, { color: activeColors.text }]}>აირჩიეთ სირთულე და დონე</Text>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.listContainer} showsVerticalScrollIndicator={false}>
+        
+        <View style={[styles.dailyCard, { backgroundColor: activeColors.primary, borderColor: activeColors.cellBorder }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⭐ დღის კროსვორდი</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              {levelStars[getDailyLevel().id] ? 'დღეს უკვე შეასრულეთ!' : 'გაიარე და მიიღე 50 მონეტა'}
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={[styles.dailyBtn, levelStars[getDailyLevel().id] ? styles.dailyBtnCompleted : null]}
+            onPress={() => {
+              if (!levelStars[getDailyLevel().id]) {
+                const daily = getDailyLevel();
+                router.push(`/game/${daily.id}`);
+              }
+            }}
+            activeOpacity={levelStars[getDailyLevel().id] ? 1 : 0.7}
+          >
+            <Text style={styles.dailyBtnText}>
+              {levelStars[getDailyLevel().id] ? '✓' : 'თამაში'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {crosswordCategories.map(category => (
+          <View key={category.id} style={styles.categorySection}>
+            <View style={styles.categoryHeader}>
+              <Text style={[styles.categoryTitle, { color: activeColors.text }]}>{category.name}</Text>
+              <Text style={styles.categoryDesc}>{category.description}</Text>
+            </View>
+
+            <View style={styles.grid}>
+              {category.levels.map((level, index) => {
+                const isUnlocked = unlockedLevels.includes(level.id);
+                const stars = levelStars[level.id] || 0;
+
+                return (
+                  <TouchableOpacity
+                    key={level.id}
+                    style={[
+                      styles.levelNode, 
+                      isUnlocked ? styles.unlockedNode : styles.lockedNode,
+                      { backgroundColor: isUnlocked ? activeColors.cellBackground : activeColors.headerBackground },
+                      { borderColor: activeColors.cellBorder }
+                    ]}
+                    activeOpacity={isUnlocked ? 0.7 : 1}
+                    onPress={() => {
+                      if (isUnlocked) router.push(`/game/${level.id}`);
+                    }}
+                  >
+                    {isUnlocked ? (
+                      <>
+                        <Text style={[styles.levelNumber, { color: activeColors.text }]}>{level.levelNumber}</Text>
+                        <View style={styles.starsContainer}>
+                          {[1, 2, 3].map(i => (
+                            <Text key={i} style={[styles.star, { color: i <= stars ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
+                          ))}
+                        </View>
+                      </>
+                    ) : (
+                      <Text style={styles.lockedIcon}>🔒</Text>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+
+      <AdBanner />
+
+      <Onboarding />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  bannerContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#F8F9FA', // Soft off-white
+  },
+  containerDark: {
+    backgroundColor: '#121212',
+  },
+  header: {
+    paddingTop: 50,
+    paddingBottom: 20,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E9ECEF',
+  },
+  headerDark: {
+    backgroundColor: '#1E1E1E',
+    borderBottomColor: '#333333',
+  },
+  textDark: {
+    color: '#FFFFFF',
+  },
+  nodeDark: {
+    backgroundColor: '#2C2C2C',
+    borderColor: '#333333',
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    marginBottom: 10,
+    alignItems: 'center',
+  },
+  settingsBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F1F3F5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#DEE2E6',
+  },
+  settingsIcon: {
+    fontSize: 20,
+  },
+  topLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  shopBtn: {
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#E7F5FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    borderWidth: 1,
+    borderColor: '#74C0FC',
+  },
+  shopIcon: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#1864AB',
+  },
+  profileSection: {
+    paddingHorizontal: 20,
+    alignItems: 'flex-start',
+  },
+  badgeContainer: {
+    backgroundColor: '#FFF4E6',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginTop: 5,
+    borderWidth: 1,
+    borderColor: '#FFD8A8',
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#D9480F',
+  },
+  coinBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF9DB',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#F0E68C',
+  },
+  coinIcon: {
+    fontSize: 16,
+    marginRight: 6,
+  },
+  coinText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#D4AF37',
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#212529',
+    marginBottom: 5,
+    letterSpacing: 0.5,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 15,
+    color: '#6C757D',
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  listContainer: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+    paddingTop: 20,
+  },
+  dailyCard: {
+    backgroundColor: '#3B5BDB',
+    borderRadius: 20,
+    padding: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 30,
+    shadowColor: '#3B5BDB',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  dailyInfo: {
+    flex: 1,
+  },
+  dailyTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  dailyDesc: {
+    color: '#D0EBFF',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  dailyBtn: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  dailyBtnCompleted: {
+    backgroundColor: '#74C0FC',
+  },
+  dailyBtnText: {
+    color: '#3B5BDB',
+    fontWeight: '800',
+    fontSize: 14,
+  },
+  categorySection: {
+    marginBottom: 35,
+  },
+  categoryHeader: {
+    marginBottom: 15,
+  },
+  categoryTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#343A40',
+    marginBottom: 4,
+  },
+  categoryDesc: {
+    fontSize: 14,
+    color: '#868E96',
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 15,
+  },
+  levelNode: {
+    width: 70,
+    height: 70,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#F1F3F5',
+  },
+  unlockedNode: {
+    borderColor: '#E3FAFC',
+    backgroundColor: '#FFFFFF',
+  },
+  lockedNode: {
+    backgroundColor: '#F1F3F5',
+    borderColor: '#E9ECEF',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  placeholderNode: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#DEE2E6',
+    borderStyle: 'dashed',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  levelNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#495057',
+  },
+  lockedIcon: {
+    fontSize: 20,
+    opacity: 0.5,
+  },
+  placeholderText: {
+    fontSize: 11,
+    color: '#ADB5BD',
+    fontWeight: '600',
+  },
+  starsContainer: {
+    flexDirection: 'row',
+    marginTop: 2,
+  },
+  star: {
+    fontSize: 10,
+    marginHorizontal: 1,
+  },
+});

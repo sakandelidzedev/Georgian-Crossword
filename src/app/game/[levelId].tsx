@@ -1,0 +1,1035 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Share } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import CrosswordGrid from '../../components/CrosswordGrid';
+import Keyboard from '../../components/Keyboard';
+import { getAllLevels, getDailyLevel, CrosswordWord, CrosswordLevel } from '../../data/crosswords';
+import { unlockLevel, saveLevelStars, getCoins, setCoins as updateCoinsStorage, getLevelStars, getSavedBoardState, saveBoardState, getSavedTime, saveTime, updateStats } from '../../utils/storage';
+import { useAppStore } from '../../store/useAppStore';
+import { Themes } from '../../theme';
+import * as Haptics from 'expo-haptics';
+import { interstitial, AdEventType } from '../../utils/ads';
+import ConfettiCannon from 'react-native-confetti-cannon';
+import { playCorrectWord, playLevelWin } from '../../utils/audio';
+import FactModal from '../../components/FactModal';
+import { DICTIONARY } from '../../data/dictionary';
+import { updateQuestProgress } from '../../utils/quests';
+export default function GameScreen() {
+  const { levelId } = useLocalSearchParams();
+  const router = useRouter();
+  const { currentTheme } = useAppStore();
+  const theme = Themes[currentTheme].colors;
+  
+  const allLevels = useMemo(() => [...getAllLevels(), getDailyLevel()], []);
+  
+  const [level, setLevel] = useState<CrosswordLevel>(allLevels[0]);
+
+  useEffect(() => {
+    const found = allLevels.find(l => l.id === levelId);
+    if (found) {
+      setLevel(found);
+    } else {
+      setLevel(allLevels[0]);
+    }
+  }, [levelId, allLevels]);
+
+  const [userInputs, setUserInputs] = useState<Record<string, string>>({});
+  const [selectedCell, setSelectedCell] = useState<{ row: number, col: number } | null>(null);
+  const [selectedDirection, setSelectedDirection] = useState<'across' | 'down'>('across');
+  const [activeWord, setActiveWord] = useState<CrosswordWord | null>(null);
+  const [errorCells, setErrorCells] = useState<Set<string>>(new Set());
+  
+  const [timeSeconds, setTimeSeconds] = useState(0);
+  const [isWon, setIsWon] = useState(false);
+  const [showWinModal, setShowWinModal] = useState(false);
+  const [showFactModal, setShowFactModal] = useState(false);
+  const [factData, setFactData] = useState<{word: string, clue: string, fact?: string} | null>(null);
+  const [winData, setWinData] = useState({ stars: 0, coins: 0, time: 0, nextLevelId: '', title: '' });
+
+  const allowedLetters = useMemo(() => {
+    const letters = new Set<string>();
+    level.words.forEach(w => {
+      for (let char of w.word) {
+        letters.add(char);
+      }
+    });
+    return letters;
+  }, [level]);
+  
+  const [coins, setCoins] = useState<number>(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const loadedLevelIdRef = useRef<string | null>(null);
+
+  const completedWords = useMemo(() => {
+    const completed = new Set<string>();
+    level.words.forEach(word => {
+      let allCorrect = true;
+      let r = word.row;
+      let c = word.col;
+      for (let i = 0; i < word.word.length; i++) {
+        if (userInputs[`${r}-${c}`] !== word.word[i]) {
+          allCorrect = false;
+          break;
+        }
+        if (word.direction === 'across') c++; else r++;
+      }
+      if (allCorrect) {
+        completed.add(word.id);
+      }
+    });
+    return completed;
+  }, [level, userInputs]);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    // Reset state immediately for the new level
+    loadedLevelIdRef.current = null;
+    setUserInputs({});
+    setErrorCells(new Set());
+    setIsWon(false);
+    setTimeSeconds(0);
+
+    if (level && level.words.length > 0) {
+      selectWord(level.words[0]);
+    }
+
+    // Build valid cells set for current level
+    const validCells = new Set<string>();
+    level.words.forEach(w => {
+      let r = w.row;
+      let c = w.col;
+      for (let i = 0; i < w.word.length; i++) {
+        validCells.add(`${r}-${c}`);
+        if (w.direction === 'across') c++; else r++;
+      }
+    });
+    
+    getSavedBoardState(level.id).then(savedState => {
+      if (isCancelled) return;
+      const cleanState: Record<string, string> = {};
+      if (savedState) {
+        for (const [key, val] of Object.entries(savedState)) {
+          if (validCells.has(key)) {
+            cleanState[key] = val;
+          }
+        }
+      }
+      setUserInputs(cleanState);
+      loadedLevelIdRef.current = level.id;
+    });
+
+    getSavedTime(level.id).then(savedTime => {
+      if (isCancelled) return;
+      if (savedTime > 0) {
+        setTimeSeconds(savedTime);
+      }
+    });
+
+    getCoins().then(c => {
+      if (!isCancelled) setCoins(c);
+    });
+    
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setTimeSeconds(s => s + 1);
+    }, 1000);
+    
+    return () => {
+      isCancelled = true;
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [level]);
+
+  useEffect(() => {
+    if (loadedLevelIdRef.current === level.id) {
+      saveBoardState(level.id, userInputs);
+    }
+  }, [userInputs, level.id]);
+
+  useEffect(() => {
+    if (timeSeconds > 0 && timeSeconds % 5 === 0) {
+      saveTime(level.id, timeSeconds);
+    }
+  }, [timeSeconds, level.id]);
+
+  const isCellLocked = (r: number, c: number) => {
+    const wordsAtCell = level.words.filter(w => {
+      if (w.direction === 'across') {
+        return r === w.row && c >= w.col && c < w.col + w.word.length;
+      } else {
+        return c === w.col && r >= w.row && r < w.row + w.word.length;
+      }
+    });
+    return wordsAtCell.some(w => completedWords.has(w.id));
+  };
+
+  const selectWord = (word: CrosswordWord) => {
+    setActiveWord(word);
+    setSelectedDirection(word.direction);
+    let firstEmpty = null;
+    let r = word.row;
+    let c = word.col;
+    for (let i = 0; i < word.word.length; i++) {
+      if (!userInputs[`${r}-${c}`] || !isCellLocked(r, c)) {
+        if (!firstEmpty) firstEmpty = { row: r, col: c };
+      }
+      if (word.direction === 'across') c++; else r++;
+    }
+    
+    if (firstEmpty) {
+      setSelectedCell(firstEmpty);
+    } else {
+      setSelectedCell({ row: word.row, col: word.col });
+    }
+  };
+
+  const handleCellSelected = React.useCallback((row: number, col: number) => {
+    if (isWon) return;
+    if (errorCells.size > 0) setErrorCells(new Set());
+    
+    if (selectedCell?.row === row && selectedCell?.col === col) {
+      const newDir = selectedDirection === 'across' ? 'down' : 'across';
+      setSelectedDirection(newDir);
+      
+      const newWord = level.words.find(w => {
+        if (w.direction !== newDir) return false;
+        if (w.direction === 'across') return row === w.row && col >= w.col && col < w.col + w.word.length;
+        return col === w.col && row >= w.row && row < w.row + w.word.length;
+      });
+      if (newWord) setActiveWord(newWord);
+    } else {
+      setSelectedCell({ row, col });
+      const wordInDir = level.words.find(w => {
+        if (w.direction !== selectedDirection) return false;
+        if (w.direction === 'across') return row === w.row && col >= w.col && col < w.col + w.word.length;
+        return col === w.col && row >= w.row && row < w.row + w.word.length;
+      });
+      
+      if (wordInDir) {
+        setActiveWord(wordInDir);
+      } else {
+        const otherDir = selectedDirection === 'across' ? 'down' : 'across';
+        setSelectedDirection(otherDir);
+        const otherWord = level.words.find(w => {
+          if (w.direction !== otherDir) return false;
+          if (w.direction === 'across') return row === w.row && col >= w.col && col < w.col + w.word.length;
+          return col === w.col && row >= w.row && row < w.row + w.word.length;
+        });
+        if (otherWord) setActiveWord(otherWord);
+      }
+    }
+  }, [isWon, errorCells, selectedCell, selectedDirection, level]);
+
+  const calculateStars = (seconds: number) => {
+    if (seconds <= 180) return 3; // Up to 3 minutes for 3 stars
+    if (seconds <= 360) return 2; // Up to 6 minutes for 2 stars
+    return 1;
+  };
+
+  const handleWin = async () => {
+    setIsWon(true);
+    playLevelWin();
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (timerRef.current) clearInterval(timerRef.current);
+    
+    const stars = calculateStars(timeSeconds);
+    const currentIndex = allLevels.findIndex(l => l.id === level.id);
+    const oldStarsMap = await getLevelStars();
+    const isNewLevel = !oldStarsMap[level.id];
+
+    await saveLevelStars(level.id, stars);
+    await updateStats({ levelsCompleted: 1, totalPlayTime: timeSeconds });
+    
+    // level.id is usually "category-index", e.g., "geography-1"
+    const category = level.id.split('-')[0];
+    await updateQuestProgress('levels', 1, category);
+    await updateQuestProgress('time', timeSeconds);
+    
+    let coinReward = stars === 3 ? 15 : stars === 2 ? 10 : 5;
+    if (level.id.startsWith('daily-')) {
+      coinReward = 50;
+    }
+
+    let titleEarned = '';
+    if (isNewLevel) {
+      const newTotal = Object.keys(oldStarsMap).length + 1;
+      if (newTotal === 10) titleEarned = '🔍 მაძიებელი';
+      else if (newTotal === 50) titleEarned = '🧠 მოაზროვნე';
+      else if (newTotal === 100) titleEarned = '🦉 გენიოსი';
+      
+      if (titleEarned) {
+        coinReward += 100; // Bonus for reaching a new rank!
+      }
+    }
+
+    const newCoins = coins + coinReward;
+    setCoins(newCoins);
+    await updateCoinsStorage(newCoins);
+    
+    let nextLevelId = '';
+    if (currentIndex < allLevels.length - 1) {
+      nextLevelId = allLevels[currentIndex + 1].id;
+      await unlockLevel(nextLevelId);
+    }
+    
+    const allStars = await getLevelStars();
+    const completedCount = Object.keys(allStars).length;
+    let title = '';
+    if (completedCount === 10) title = '🧠 მოაზროვნე';
+    else if (completedCount === 50) title = '🦉 გენიოსი';
+    else if (completedCount === 100) title = '👑 მეფე';
+
+    setWinData({ 
+      stars, 
+      coins: coinReward, 
+      time: timeSeconds,
+      nextLevelId, 
+      title: titleEarned 
+    });setShowWinModal(true);
+  };
+
+  const checkWinCondition = (newInputs: Record<string, string>) => {
+    let allCorrect = true;
+    for (const word of level.words) {
+      let r = word.row;
+      let c = word.col;
+      for (let i = 0; i < word.word.length; i++) {
+        if (newInputs[`${r}-${c}`] !== word.word[i]) {
+          allCorrect = false;
+          break;
+        }
+        if (word.direction === 'across') c++; else r++;
+      }
+      if (!allCorrect) break;
+    }
+
+    if (allCorrect) {
+      handleWin();
+    }
+  };
+
+  const handleKeyPress = (key: string) => {
+    if (!selectedCell || !activeWord || isWon) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (errorCells.size > 0) setErrorCells(new Set());
+    
+    const keyStr = `${selectedCell.row}-${selectedCell.col}`;
+    const locked = isCellLocked(selectedCell.row, selectedCell.col);
+    
+    let newInputs = userInputs;
+    if (!locked) {
+      newInputs = { ...userInputs, [keyStr]: key };
+      setUserInputs(newInputs);
+    }
+
+    let nextRow = selectedCell.row;
+    let nextCol = selectedCell.col;
+    let foundNext = false;
+
+    if (selectedDirection === 'across') {
+      for (let c = nextCol + 1; c < activeWord.col + activeWord.word.length; c++) {
+        if (!newInputs[`${nextRow}-${c}`] || !isCellLocked(nextRow, c)) {
+          setSelectedCell({ row: nextRow, col: c });
+          foundNext = true;
+          break;
+        }
+      }
+    } else {
+      for (let r = nextRow + 1; r < activeWord.row + activeWord.word.length; r++) {
+        if (!newInputs[`${r}-${nextCol}`] || !isCellLocked(r, nextCol)) {
+          setSelectedCell({ row: r, col: nextCol });
+          foundNext = true;
+          break;
+        }
+      }
+    }
+
+    if (!foundNext) {
+      let wordComplete = true;
+      let r = activeWord.row;
+      let c = activeWord.col;
+      for (let i = 0; i < activeWord.word.length; i++) {
+        if (!newInputs[`${r}-${c}`]) {
+          wordComplete = false;
+          break;
+        }
+        if (activeWord.direction === 'across') c++; else r++;
+      }
+
+      if (wordComplete) {
+        let wordHasError = false;
+        const newErrorCells = new Set(errorCells);
+        let checkR = activeWord.row;
+        let checkC = activeWord.col;
+        for (let i = 0; i < activeWord.word.length; i++) {
+          const key = `${checkR}-${checkC}`;
+          if (newInputs[key] && newInputs[key] !== activeWord.word[i]) {
+            newErrorCells.add(key);
+            wordHasError = true;
+          }
+          if (activeWord.direction === 'across') checkC++; else checkR++;
+        }
+
+        if (wordHasError) {
+          setErrorCells(newErrorCells);
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        } else {
+          playCorrectWord();
+          updateStats({ wordsGuessed: 1 });
+          updateQuestProgress('words', 1);
+        }
+
+        const nextWord = level.words.find(w => {
+          if (w.id === activeWord.id) return false;
+          let r = w.row;
+          let c = w.col;
+          for (let i = 0; i < w.word.length; i++) {
+            if (!newInputs[`${r}-${c}`]) return true;
+            if (w.direction === 'across') c++; else r++;
+          }
+          return false;
+        });
+        
+        if (nextWord) {
+          setActiveWord(nextWord);
+          setSelectedDirection(nextWord.direction);
+          let r = nextWord.row;
+          let c = nextWord.col;
+          for (let i = 0; i < nextWord.word.length; i++) {
+            if (!newInputs[`${r}-${c}`]) {
+              setSelectedCell({ row: r, col: c });
+              break;
+            }
+            if (nextWord.direction === 'across') c++; else r++;
+          }
+        }
+      }
+    }
+
+    if (!locked) {
+      checkWinCondition(newInputs);
+    }
+  };
+
+  const handleBackspace = () => {
+    if (!selectedCell || !activeWord || isWon) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (errorCells.size > 0) setErrorCells(new Set());
+    
+    const keyStr = `${selectedCell.row}-${selectedCell.col}`;
+    const locked = isCellLocked(selectedCell.row, selectedCell.col);
+    
+    if (userInputs[keyStr] && !locked) {
+      const newInputs = { ...userInputs };
+      delete newInputs[keyStr];
+      setUserInputs(newInputs);
+    } else {
+      // Find previous cell
+      let prevRow = selectedCell.row;
+      let prevCol = selectedCell.col;
+      
+      if (selectedDirection === 'across' && prevCol > activeWord.col) {
+        setSelectedCell({ row: prevRow, col: prevCol - 1 });
+      } else if (selectedDirection === 'down' && prevRow > activeWord.row) {
+        setSelectedCell({ row: prevRow - 1, col: prevCol });
+      }
+    }
+  };
+
+  const navigateClue = (direction: 1 | -1) => {
+    if (!activeWord || isWon) return;
+    if (errorCells.size > 0) setErrorCells(new Set());
+    const currentIndex = level.words.findIndex(w => w.id === activeWord.id);
+    let nextIndex = currentIndex + direction;
+    if (nextIndex >= level.words.length) nextIndex = 0;
+    if (nextIndex < 0) nextIndex = level.words.length - 1;
+    selectWord(level.words[nextIndex]);
+  };
+
+  const useHint = async () => {
+    if (!selectedCell || !activeWord || isWon) return;
+    if (isCellLocked(selectedCell.row, selectedCell.col)) return;
+    
+    if (coins < 10) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      alert("არასაკმარისი მონეტა. გჭირდებათ 10 მონეტა.");
+      return;
+    }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const newCoins = coins - 10;
+    setCoins(newCoins);
+    await updateCoinsStorage(newCoins);
+
+    let r = activeWord.row;
+    let c = activeWord.col;
+    let correctLetter = '';
+    for (let i = 0; i < activeWord.word.length; i++) {
+      if (r === selectedCell.row && c === selectedCell.col) {
+        correctLetter = activeWord.word[i];
+        break;
+      }
+      if (activeWord.direction === 'across') c++; else r++;
+    }
+    
+    if (correctLetter) {
+      handleKeyPress(correctLetter);
+    }
+  };
+
+  const useMagicWand = async () => {
+    if (!selectedCell || !activeWord || isWon) return;
+    if (completedWords.has(activeWord.id)) return;
+    
+    if (coins < 50) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      alert("არასაკმარისი მონეტა. გჭირდებათ 50 მონეტა.");
+      return;
+    }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const newCoins = coins - 50;
+    setCoins(newCoins);
+    await updateCoinsStorage(newCoins);
+
+    const newInputs = { ...userInputs };
+    let r = activeWord.row;
+    let c = activeWord.col;
+    for (let i = 0; i < activeWord.word.length; i++) {
+      newInputs[`${r}-${c}`] = activeWord.word[i];
+      if (activeWord.direction === 'across') c++; else r++;
+    }
+    
+    setUserInputs(newInputs);
+    if (errorCells.size > 0) setErrorCells(new Set());
+    
+    updateStats({ wordsGuessed: 1 });
+    updateQuestProgress('words', 1);
+    checkWinCondition(newInputs);
+  };
+
+  const checkErrors = async () => {
+    if (isWon) return;
+    if (coins < 5) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      alert("არასაკმარისი მონეტა. გჭირდებათ 5 მონეტა.");
+      return;
+    }
+
+    const newCoins = coins - 5;
+    setCoins(newCoins);
+    await updateCoinsStorage(newCoins);
+
+    const newErrorCells = new Set<string>();
+    
+    level.words.forEach(word => {
+      let r = word.row;
+      let c = word.col;
+      for (let i = 0; i < word.word.length; i++) {
+        const key = `${r}-${c}`;
+        if (userInputs[key] && userInputs[key] !== word.word[i]) {
+          newErrorCells.add(key);
+        }
+        if (word.direction === 'across') c++; else r++;
+      }
+    });
+
+    if (newErrorCells.size > 0) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setErrorCells(newErrorCells);
+    } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  };
+
+  const formatTime = (totalSeconds: number) => {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const navigateNextLevel = async () => {
+    setShowWinModal(false);
+    
+    const goNext = () => {
+      if (winData.nextLevelId) {
+        setUserInputs({});
+        setIsWon(false);
+        setTimeSeconds(0);
+        router.replace(`/game/${winData.nextLevelId}`);
+      } else {
+        router.push('/');
+      }
+    };
+
+    const shouldShowAd = true;
+
+    if (shouldShowAd && interstitial && interstitial.loaded) {
+      let unsubscribeClosed: (() => void) | null = null;
+      
+      const cleanup = () => {
+        if (typeof unsubscribeClosed === 'function') {
+          unsubscribeClosed();
+          unsubscribeClosed = null;
+        }
+      };
+
+      const closedEventType = (AdEventType && AdEventType.CLOSED) || 'closed';
+
+      unsubscribeClosed = interstitial?.addAdEventListener(closedEventType as any, () => {
+        try {
+          interstitial?.load();
+        } catch (e) {}
+        cleanup();
+        goNext();
+      }) || null;
+      
+      try {
+        interstitial?.show();
+      } catch (error) {
+        cleanup();
+        goNext();
+      }
+    } else {
+      if (shouldShowAd) {
+        try { interstitial?.load(); } catch (e) {}
+      }
+      goNext();
+    }
+  };
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      
+      <View style={[styles.header, { backgroundColor: theme.headerBackground }]}>
+        <TouchableOpacity style={[styles.backButton, { borderColor: theme.cellBorder }]} onPress={() => router.replace('/')}>
+          <Text style={[styles.backButtonText, { color: theme.text }]}>←</Text>
+        </TouchableOpacity>
+        <View style={styles.headerCenter}>
+          <Text style={[styles.headerTitle, { color: theme.text }]}>დონე {level.levelNumber}</Text>
+          <View style={[styles.timerContainer, { borderColor: theme.cellBorder, backgroundColor: theme.keyboardBackground }]}>
+            <Text style={[styles.timerText, { color: theme.text }]}>⏱️ {formatTime(timeSeconds)}</Text>
+          </View>
+        </View>
+
+        <View style={styles.coinBadge}>
+          <Text style={styles.coinIcon}>💰</Text>
+          <Text style={styles.coinText}>{coins}</Text>
+        </View>
+      </View>
+
+      <View style={styles.clueContainer}>
+        <TouchableOpacity style={styles.arrowButton} onPress={() => navigateClue(-1)}>
+          <Text style={styles.arrowText}>◀</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity 
+          style={styles.clueContent} 
+          activeOpacity={0.7}
+          onPress={() => {
+            if (activeWord && completedWords.has(activeWord.id)) {
+              const dictWord = DICTIONARY.find(w => w.word === activeWord.word);
+              setFactData({
+                word: activeWord.word,
+                clue: activeWord.clue,
+                fact: dictWord?.fact
+              });
+              setShowFactModal(true);
+            }
+          }}
+        >
+          <Text style={[styles.clueDirection, { color: theme.primary }]}>
+            {activeWord?.number} {selectedDirection === 'across' ? 'თარაზულად:' : 'შვეულად:'}
+            {activeWord && completedWords.has(activeWord.id) ? ' ✅' : ''}
+          </Text>
+          <Text style={[
+            styles.clueText, 
+            { color: theme.text },
+            activeWord && completedWords.has(activeWord.id) && { textDecorationLine: 'line-through', opacity: 0.5 }
+          ]}>{activeWord?.clue || ''}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.arrowButton} onPress={() => navigateClue(1)}>
+          <Text style={styles.arrowText}>▶</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.actionsContainer}>
+        <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#E7F5FF', borderColor: '#339AF0' }]} onPress={useHint}>
+          <Text style={[styles.actionBtnText, { color: '#1864AB' }]}>💡 ასო (10)</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#7950F2', borderColor: '#6741D9' }]} onPress={useMagicWand}>
+          <Text style={[styles.actionBtnText, { color: '#FFFFFF' }]}>🪄 სიტყვა (50)</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.gridContainer}>
+        <ScrollView 
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <CrosswordGrid
+              level={level as any}
+              userInputs={userInputs}
+              selectedCell={selectedCell}
+              selectedDirection={selectedDirection}
+              onCellSelected={handleCellSelected}
+              errorCells={errorCells}
+              completedWords={completedWords}
+            />
+          </ScrollView>
+        </ScrollView>
+      </View>
+
+      <View style={styles.keyboardContainer}>
+        <Keyboard 
+          onKeyPress={handleKeyPress} 
+          onBackspace={handleBackspace} 
+          allowedLetters={allowedLetters}
+        />
+      </View>
+
+      {/* WIN MODAL */}
+      <Modal visible={showWinModal} transparent={true} animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>გილოცავთ! 🎉</Text>
+            
+            <View style={styles.modalStars}>
+              {[1, 2, 3].map(i => (
+                <Text key={i} style={[styles.modalStar, { color: i <= winData.stars ? '#D4AF37' : '#E9ECEF' }]}>
+                  ★
+                </Text>
+              ))}
+            </View>
+            
+            {winData.title ? (
+              <View style={{ backgroundColor: '#FFF4E6', padding: 10, borderRadius: 10, marginVertical: 10 }}>
+                <Text style={{ fontSize: 14, color: '#D9480F', fontWeight: 'bold', textAlign: 'center' }}>
+                  ახალი ტიტული! 🏆
+                </Text>
+                <Text style={{ fontSize: 18, color: '#D9480F', fontWeight: 'bold', textAlign: 'center' }}>
+                  {winData.title}
+                </Text>
+              </View>
+            ) : null}
+
+            <Text style={styles.modalTime}>დრო: {formatTime(timeSeconds)}</Text>
+            
+            <View style={styles.modalRewardBox}>
+              <Text style={styles.modalRewardText}>ჯილდო:</Text>
+              <Text style={styles.modalRewardAmount}>+{winData.coins} 💰</Text>
+            </View>
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => {
+                setShowWinModal(false);
+                router.push('/');
+              }}>
+                <Text style={styles.modalBtnSecondaryText}>მენიუ</Text>
+              </TouchableOpacity>
+              
+              {winData.nextLevelId && (
+                <TouchableOpacity style={styles.modalBtnPrimary} onPress={navigateNextLevel}>
+                  <Text style={styles.modalBtnPrimaryText}>შემდეგი დონე ▶</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            <TouchableOpacity 
+              style={[styles.modalBtnPrimary, { backgroundColor: '#4263EB', marginTop: 10, width: '100%', flex: 0 }]} 
+              onPress={() => Share.share({ message: `მე ამოვხსენი ქართული კროსვორდის დონე ${level.levelNumber} ${formatTime(timeSeconds)} დროში! გადმოწერე და შეამოწმე შენი ცოდნაც!` })}
+            >
+              <Text style={[styles.modalBtnPrimaryText, { color: '#FFFFFF' }]}>გაზიარება ↗</Text>
+            </TouchableOpacity>
+          </View>
+        </View>      </Modal>
+
+      {isWon && (
+        <ConfettiCannon
+          count={200}
+          origin={{ x: -10, y: 0 }}
+          autoStart={true}
+          fadeOut={true}
+        />
+      )}
+
+      {factData && (
+        <FactModal
+          visible={showFactModal}
+          word={factData.word}
+          clue={factData.clue}
+          fact={factData.fact}
+          onClose={() => setShowFactModal(false)}
+        />
+      )}
+
+
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8F9FA',
+  },
+  header: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 10,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E9ECEF',
+  },
+  backButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F1F3F5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#DEE2E6',
+  },
+  backButtonText: {
+    color: '#495057',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  headerCenter: {
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#212529',
+    marginBottom: 2,
+  },
+  timerContainer: {
+    backgroundColor: '#F8F9FA',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#DEE2E6',
+  },
+  timerText: {
+    color: '#868E96',
+    fontWeight: '700',
+    fontSize: 11,
+  },
+  coinBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF9DB',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#F0E68C',
+  },
+  coinIcon: {
+    fontSize: 12,
+    marginRight: 4,
+  },
+  coinText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#D4AF37',
+  },
+  actionsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    marginBottom: 5,
+    marginTop: 5,
+  },
+  actionBtn: {
+    backgroundColor: '#FFF5F5',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#FFC9C9',
+    flex: 1,
+    marginHorizontal: 4,
+  },
+  actionBtnText: {
+    color: '#FA5252',
+    fontWeight: '700',
+    fontSize: 10,
+  },
+  clueContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 20,
+    borderRadius: 12,
+    marginTop: 10,
+    marginBottom: 5,
+    minHeight: 65,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#E9ECEF',
+  },
+  arrowButton: {
+    padding: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  arrowText: {
+    color: '#868E96',
+    fontSize: 16,
+  },
+  clueContent: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingVertical: 5,
+    alignItems: 'center',
+  },
+  clueDirection: {
+    color: '#D4AF37',
+    fontWeight: '800',
+    fontSize: 13,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+  },
+  clueText: {
+    color: '#343A40',
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: 'center',
+    fontWeight: '500',
+  },
+  gridContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  keyboardContainer: {
+    justifyContent: 'flex-end',
+  },
+  
+  /* Modal Styles */
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 20,
+    width: '100%',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#212529',
+    marginBottom: 10,
+  },
+  modalStars: {
+    flexDirection: 'row',
+    marginBottom: 5,
+  },
+  modalStar: {
+    fontSize: 45,
+    marginHorizontal: 5,
+    textShadowColor: 'rgba(0, 0, 0, 0.1)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  modalTime: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#868E96',
+    marginBottom: 10,
+  },
+  modalRewardBox: {
+    backgroundColor: '#FFF9DB',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#F0E68C',
+  },
+  modalRewardText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#495057',
+    marginRight: 10,
+  },
+  modalRewardAmount: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#D4AF37',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
+    gap: 15,
+  },
+  modalBtnSecondary: {
+    flex: 1,
+    backgroundColor: '#F1F3F5',
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  modalBtnSecondaryText: {
+    color: '#495057',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  modalBtnPrimary: {
+    flex: 1.5,
+    backgroundColor: '#FFD43B',
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    shadowColor: '#FAB005',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  modalBtnPrimaryText: {
+    color: '#212529',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+});
