@@ -7,6 +7,12 @@
     "icon": "./assets/images/icon.png",
     "scheme": "crossword",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/2ed884b0-bbfb-4b76-a2cd-ff18fa6cf5b0"
+    },
     "ios": {
       "bundleIdentifier": "com.sakandelidze.crossword",
       "buildNumber": "15",
