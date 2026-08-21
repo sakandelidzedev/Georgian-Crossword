@@ -88,7 +88,7 @@ export default function SettingsScreen() {
           <Text style={styles.sectionTitle}>შესახებ</Text>
           <View style={styles.infoBox}>
             <Text style={styles.infoText}>ქართული კროსვორდი</Text>
-            <Text style={styles.infoSubtext}>ვერსია 1.1.2</Text>
+            <Text style={styles.infoSubtext}>ვერსია 1.1.3</Text>
             <TouchableOpacity 
               style={{ marginTop: 15, paddingVertical: 8, paddingHorizontal: 15, backgroundColor: '#E7F5FF', borderRadius: 8 }}
               onPress={() => router.push('/privacy')}
