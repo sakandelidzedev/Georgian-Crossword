@@ -6,10 +6,10 @@ const LEVEL_STARS_KEY = '@crossword_level_stars';
 export const getUnlockedLevels = async (): Promise<string[]> => {
   try {
     const jsonValue = await AsyncStorage.getItem(UNLOCKED_LEVELS_KEY);
-    return jsonValue != null ? JSON.parse(jsonValue) : ['level-1']; // Level 1 is always unlocked
+    return jsonValue != null ? JSON.parse(jsonValue) : ['easy-1']; // Level 1 is always unlocked
   } catch (e) {
     console.error("Error reading unlocked levels", e);
-    return ['level-1'];
+    return ['easy-1'];
   }
 };
 
@@ -167,6 +167,8 @@ export interface AppStats {
   levelsCompleted: number;
   currentStreak: number;
   totalPlayTime: number;
+  fastWins: number; // Completed under 60 seconds
+  flawlessWins: number; // Completed with 0 errors
 }
 
 const defaultStats: AppStats = {
@@ -174,12 +176,14 @@ const defaultStats: AppStats = {
   levelsCompleted: 0,
   currentStreak: 0,
   totalPlayTime: 0,
+  fastWins: 0,
+  flawlessWins: 0,
 };
 
 export const getStats = async (): Promise<AppStats> => {
   try {
     const jsonValue = await AsyncStorage.getItem(STATS_KEY);
-    return jsonValue != null ? JSON.parse(jsonValue) : defaultStats;
+    return jsonValue != null ? { ...defaultStats, ...JSON.parse(jsonValue) } : defaultStats;
   } catch (e) {
     return defaultStats;
   }
@@ -192,10 +196,194 @@ export const updateStats = async (updates: Partial<AppStats>): Promise<void> => 
     if (updates.wordsGuessed) newStats.wordsGuessed += updates.wordsGuessed;
     if (updates.levelsCompleted) newStats.levelsCompleted += updates.levelsCompleted;
     if (updates.totalPlayTime) newStats.totalPlayTime += updates.totalPlayTime;
+    if (updates.fastWins) newStats.fastWins = (newStats.fastWins || 0) + updates.fastWins;
+    if (updates.flawlessWins) newStats.flawlessWins = (newStats.flawlessWins || 0) + updates.flawlessWins;
     if (updates.currentStreak !== undefined) newStats.currentStreak = updates.currentStreak;
     
     await AsyncStorage.setItem(STATS_KEY, JSON.stringify(newStats));
   } catch (e) {
     console.error("Error updating stats", e);
+  }
+};
+
+const STREAK_KEY = '@crossword_streak_v2';
+
+export interface StreakData {
+  currentStreak: number;
+  bestStreak: number;
+  lastLoginDate: string;
+}
+
+export const getStreakData = async (): Promise<StreakData> => {
+  try {
+    const jsonValue = await AsyncStorage.getItem(STREAK_KEY);
+    if (jsonValue) {
+      return JSON.parse(jsonValue);
+    }
+    return { currentStreak: 1, bestStreak: 1, lastLoginDate: '' };
+  } catch (e) {
+    return { currentStreak: 1, bestStreak: 1, lastLoginDate: '' };
+  }
+};
+
+export const checkAndUpdateDailyStreak = async (): Promise<{
+  streak: number;
+  isNewDay: boolean;
+  rewardCoins: number;
+  rewardSpins: number;
+}> => {
+  try {
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    
+    const current = await getStreakData();
+    if (current.lastLoginDate === todayStr) {
+      return { streak: current.currentStreak, isNewDay: false, rewardCoins: 0, rewardSpins: 0 };
+    }
+
+    let newStreak = 1;
+    if (current.lastLoginDate) {
+      const lastDate = new Date(current.lastLoginDate);
+      const diffTime = today.getTime() - lastDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 1) {
+        newStreak = current.currentStreak + 1;
+      } else if (diffDays === 0) {
+        newStreak = current.currentStreak;
+      } else {
+        newStreak = 1; // Streak broken
+      }
+    }
+
+    const bestStreak = Math.max(current.bestStreak || 1, newStreak);
+    const updatedData: StreakData = {
+      currentStreak: newStreak,
+      bestStreak,
+      lastLoginDate: todayStr,
+    };
+
+    await AsyncStorage.setItem(STREAK_KEY, JSON.stringify(updatedData));
+    await updateStats({ currentStreak: newStreak });
+
+    // Calculate milestone rewards
+    let rewardCoins = 20 + Math.min(newStreak * 5, 50); // Scale up to 70 coins per day
+    let rewardSpins = 0;
+
+    if (newStreak === 3) { rewardCoins += 30; rewardSpins += 1; }
+    else if (newStreak === 7) { rewardCoins += 100; rewardSpins += 2; }
+    else if (newStreak === 14) { rewardCoins += 200; rewardSpins += 3; }
+    else if (newStreak === 30) { rewardCoins += 500; rewardSpins += 5; }
+
+    return {
+      streak: newStreak,
+      isNewDay: true,
+      rewardCoins,
+      rewardSpins
+    };
+  } catch (e) {
+    return { streak: 1, isNewDay: false, rewardCoins: 20, rewardSpins: 0 };
+  }
+};
+
+const WORDLE_STATE_PREFIX = '@wordle_state_';
+const WORDLE_STATS_KEY = '@wordle_stats_v1';
+
+export interface WordleState {
+  guesses: string[];
+  isWon: boolean;
+  isOver: boolean;
+  date: string;
+}
+
+export interface WordleStats {
+  played: number;
+  won: number;
+  currentStreak: number;
+  maxStreak: number;
+  guessDistribution: Record<number, number>;
+}
+
+const defaultWordleStats: WordleStats = {
+  played: 0,
+  won: 0,
+  currentStreak: 0,
+  maxStreak: 0,
+  guessDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+};
+
+export const getWordleState = async (dateStr: string): Promise<WordleState | null> => {
+  try {
+    const val = await AsyncStorage.getItem(`${WORDLE_STATE_PREFIX}${dateStr}`);
+    return val ? JSON.parse(val) : null;
+  } catch (e) {
+    return null;
+  }
+};
+
+export const saveWordleState = async (dateStr: string, state: WordleState): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(`${WORDLE_STATE_PREFIX}${dateStr}`, JSON.stringify(state));
+  } catch (e) {
+    console.error("Error saving wordle state", e);
+  }
+};
+
+export const getWordleStats = async (): Promise<WordleStats> => {
+  try {
+    const val = await AsyncStorage.getItem(WORDLE_STATS_KEY);
+    return val ? { ...defaultWordleStats, ...JSON.parse(val) } : defaultWordleStats;
+  } catch (e) {
+    return defaultWordleStats;
+  }
+};
+
+export const updateWordleStats = async (won: boolean, attempts: number): Promise<WordleStats> => {
+  try {
+    const stats = await getWordleStats();
+    stats.played += 1;
+    if (won) {
+      stats.won += 1;
+      stats.currentStreak += 1;
+      stats.maxStreak = Math.max(stats.maxStreak, stats.currentStreak);
+      stats.guessDistribution[attempts] = (stats.guessDistribution[attempts] || 0) + 1;
+    } else {
+      stats.currentStreak = 0;
+    }
+    await AsyncStorage.setItem(WORDLE_STATS_KEY, JSON.stringify(stats));
+    return stats;
+  } catch (e) {
+    return defaultWordleStats;
+  }
+};
+
+const ANAGRAM_HIGH_SCORE_KEY = '@anagram_high_score_v1';
+const ANAGRAM_TOTAL_SOLVED_KEY = '@anagram_total_solved_v1';
+
+export const getAnagramStats = async (): Promise<{ highScore: number; totalSolved: number }> => {
+  try {
+    const hs = await AsyncStorage.getItem(ANAGRAM_HIGH_SCORE_KEY);
+    const ts = await AsyncStorage.getItem(ANAGRAM_TOTAL_SOLVED_KEY);
+    return {
+      highScore: hs ? parseInt(hs, 10) : 0,
+      totalSolved: ts ? parseInt(ts, 10) : 0,
+    };
+  } catch (e) {
+    return { highScore: 0, totalSolved: 0 };
+  }
+};
+
+export const saveAnagramResult = async (score: number, solvedInGame: number): Promise<{ highScore: number; totalSolved: number; isNewRecord: boolean }> => {
+  try {
+    const current = await getAnagramStats();
+    const isNewRecord = score > current.highScore;
+    const newHigh = Math.max(current.highScore, score);
+    const newTotal = current.totalSolved + solvedInGame;
+
+    await AsyncStorage.setItem(ANAGRAM_HIGH_SCORE_KEY, newHigh.toString());
+    await AsyncStorage.setItem(ANAGRAM_TOTAL_SOLVED_KEY, newTotal.toString());
+    return { highScore: newHigh, totalSolved: newTotal, isNewRecord };
+  } catch (e) {
+    return { highScore: score, totalSolved: solvedInGame, isNewRecord: false };
   }
 };

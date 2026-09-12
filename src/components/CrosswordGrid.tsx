@@ -20,6 +20,7 @@ interface CrosswordGridProps {
   onCellSelected: (row: number, col: number) => void;
   errorCells?: Set<string>;
   completedWords?: Set<string>;
+  zoomScale?: number;
 }
 
 const GRID_PADDING = 10;
@@ -32,6 +33,7 @@ const CrosswordGrid = React.memo(({
   onCellSelected,
   errorCells = new Set(),
   completedWords = new Set(),
+  zoomScale = 1,
 }: CrosswordGridProps) => {
   const shakeAnimation = useSharedValue(0);
   const popAnimation = useSharedValue(1);
@@ -161,7 +163,8 @@ const CrosswordGrid = React.memo(({
     const sizeByHeight = Math.floor(availableHeight / maxRows);
     
     const idealSize = Math.min(sizeByWidth, sizeByHeight);
-    return Math.max(Math.min(idealSize, 50), 15);
+    const baseSize = Math.max(Math.min(idealSize, 50), 15);
+    return Math.round(baseSize * (zoomScale || 1));
   };
 
   const cellSize = getCellSize();

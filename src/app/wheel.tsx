@@ -104,7 +104,7 @@ export default function WheelScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
       <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground }]}>
-        <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/')}>
+        <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
           <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: activeColors.text }]}>მისიები და ჯილდოები</Text>

@@ -71,19 +71,17 @@ function isValidPlacement(
 
 export function generateCrossword(levelId: string, seedString: string): CrosswordLevel | null {
   let seed = 0;
-  for(let i = 0; i < seedString.length; i++) {
-    seed += seedString.charCodeAt(i) * Math.pow(10, i % 5);
+  for (let i = 0; i < seedString.length; i++) {
+    seed = (seed * 31 + seedString.charCodeAt(i)) >>> 0;
   }
   
-  // Get all words used in static levels to avoid repeats
-  const usedWords = new Set<string>();
-  generatedData.forEach((c: any) => c.levels.forEach((l: any) => l.words.forEach((w: any) => usedWords.add(w.word))));
-  
-  const availableDictionary = DICTIONARY.filter(w => !usedWords.has(w.word));
+  // Use the complete dictionary (1000+ words) for diverse daily crosswords
+  const availableDictionary = DICTIONARY;
 
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const random = mulberry32(seed + attempt);
-    const pool = shuffleArray(availableDictionary, random).slice(0, 15);
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const random = mulberry32((seed + attempt * 997) >>> 0);
+    // Take a large pool from the shuffled full dictionary for maximum variety
+    const pool = shuffleArray(availableDictionary, random).slice(0, 30);
     pool.sort((a, b) => b.word.length - a.word.length);
 
     const placedWords: PlacedWord[] = [];
@@ -106,7 +104,6 @@ export function generateCrossword(levelId: string, seedString: string): Crosswor
     for (let i = 1; i < pool.length; i++) {
       const current = pool[i];
       let bestPlacement: PlacedWord | null = null;
-      let minGridExpansion = Infinity;
 
       for (const placed of placedWords) {
         for (let j = 0; j < placed.wordStr.length; j++) {
@@ -118,7 +115,6 @@ export function generateCrossword(levelId: string, seedString: string): Crosswor
               const newCol = placed.direction === 'across' ? placed.col + j : placed.col - k;
 
               if (isValidPlacement(current.word, newRow, newCol, newDir, grid)) {
-                // Simplified scoring: just take the first valid one
                 if (!bestPlacement) {
                   bestPlacement = {
                     wordStr: current.word,

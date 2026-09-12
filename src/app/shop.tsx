@@ -70,7 +70,7 @@ export default function ShopScreen() {
       <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
       
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground }]}>
-        <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/')}>
+        <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
           <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
         </TouchableOpacity>
         <Text style={[styles.title, { color: activeColors.text }]}>მაღაზია</Text>

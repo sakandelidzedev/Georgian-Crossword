@@ -4,7 +4,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router';
 import { crosswordCategories, getDailyLevel } from '../data/crosswords';
 import { StatusBar } from 'expo-status-bar';
-import { getUnlockedLevels, getLevelStars, getCoins, setCoins as updateCoinsStorage, getLastLoginDate, setLastLoginDate, setUnlockedLevelsStorage } from '../utils/storage';
+import { getUnlockedLevels, getLevelStars, getCoins, setCoins as updateCoinsStorage, setUnlockedLevelsStorage, checkAndUpdateDailyStreak, getStreakData, getWordleState } from '../utils/storage';
+import { addSpins } from '../utils/quests';
 import Onboarding from '../components/Onboarding';
 import { useAppStore, loadSettings } from '../store/useAppStore';
 import AdBanner from '../components/AdBanner';
@@ -12,6 +13,8 @@ import { bannerAdUnitId, rewarded, loadAds, RewardedAdEventType, AdEventType } f
 import * as Haptics from 'expo-haptics';
 import * as StoreReview from 'expo-store-review';
 import { Themes } from '../theme';
+
+import { getCurrentLeague } from '../utils/ranks';
 
 export default function LevelSelection() {
   const router = useRouter();
@@ -21,6 +24,16 @@ export default function LevelSelection() {
   const [unlockedLevels, setUnlockedLevels] = useState<string[]>(['easy-1']);
   const [levelStars, setLevelStars] = useState<Record<string, number>>({});
   const [coins, setCoins] = useState<number>(0);
+  const [streak, setStreak] = useState<number>(1);
+  const [wordleCompleted, setWordleCompleted] = useState<boolean>(false);
+
+  const totalStars = React.useMemo(() => {
+    return Object.values(levelStars).reduce((sum, val) => sum + val, 0);
+  }, [levelStars]);
+
+  const userLeague = React.useMemo(() => {
+    return getCurrentLeague(totalStars);
+  }, [totalStars]);
 
   useFocusEffect(
     useCallback(() => {
@@ -49,17 +62,30 @@ export default function LevelSelection() {
         setLevelStars(stars);
         setCoins(currentCoins);
 
-        // Daily Login Reward logic
+        // Daily Login & Streak Reward logic
+        const streakRes = await checkAndUpdateDailyStreak();
+        setStreak(streakRes.streak);
+        
+        if (streakRes.isNewDay) {
+          const newCoins = currentCoins + streakRes.rewardCoins;
+          await updateCoinsStorage(newCoins);
+          setCoins(newCoins);
+          if (streakRes.rewardSpins > 0) {
+            await addSpins(streakRes.rewardSpins);
+          }
+          
+          let bonusMsg = `🔥 ${streakRes.streak}-დღიანი სერია!\nთქვენ დაგერიცხათ +${streakRes.rewardCoins} მონეტა 🎁`;
+          if (streakRes.rewardSpins > 0) {
+            bonusMsg += ` და +${streakRes.rewardSpins} ბილეთი 🎟️`;
+          }
+          alert(bonusMsg);
+        }
+
+        // Wordle status
         const d = new Date();
         const todayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const lastLogin = await getLastLoginDate();
-        if (lastLogin !== todayStr) {
-          const reward = 20;
-          await updateCoinsStorage(currentCoins + reward);
-          setCoins(currentCoins + reward);
-          await setLastLoginDate(todayStr);
-          alert(`ყოველდღიური საჩუქარი!\nთქვენ დაგერიცხათ +${reward} მონეტა 🎁`);
-        }
+        const wState = await getWordleState(todayStr);
+        setWordleCompleted(Boolean(wState && wState.isOver));
 
         // Store Review Logic
         const completedCount = Object.keys(stars).length;
@@ -138,40 +164,51 @@ export default function LevelSelection() {
       <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground }]}>
         <View style={styles.headerTop}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, marginRight: 10 }}>
-            <View style={styles.topLeft}>
-              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/settings')}>
-                <Text style={styles.settingsIcon}>⚙️</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/stats')}>
-                <Text style={styles.settingsIcon}>📊</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/wheel')}>
-                <Text style={styles.settingsIcon}>🎡</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/shop')}>
-                <Text style={styles.settingsIcon}>🎨</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.shopBtn} onPress={watchAdForCoins}>
-                <Text style={styles.shopIcon}>🎁 +50</Text>
-              </TouchableOpacity>
+          <View style={styles.topLeft}>
+            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/settings')}>
+              <Text style={styles.settingsIcon}>⚙️</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/stats')}>
+              <Text style={styles.settingsIcon}>📊</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/wheel')}>
+              <Text style={styles.settingsIcon}>🎡</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/shop')}>
+              <Text style={styles.settingsIcon}>🎨</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.topRight}>
+            <TouchableOpacity 
+              style={styles.streakBadge} 
+              activeOpacity={0.7}
+              onPress={() => alert(`🔥 თქვენი სერია: ${streak} დღე!\nშედით ყოველდღე და მიიღეთ მზარდი საჩუქრები და ბილეთები 🎟️`)}
+            >
+              <Text style={styles.streakIcon}>🔥</Text>
+              <Text style={styles.streakText}>{streak}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.rewardBtn} onPress={watchAdForCoins} activeOpacity={0.7}>
+              <Text style={styles.rewardIcon}>🎁 +50</Text>
+            </TouchableOpacity>
+            <View style={styles.coinBadge}>
+              <Text style={styles.coinIcon}>💰</Text>
+              <Text style={styles.coinText}>{coins}</Text>
             </View>
-          </ScrollView>
-          <View style={styles.coinBadge}>
-            <Text style={styles.coinIcon}>💰</Text>
-            <Text style={styles.coinText}>{coins}</Text>
           </View>
         </View>
         
         <View style={styles.profileSection}>
           <Text style={[styles.title, { color: activeColors.text }]}>ქართული კროსვორდი</Text>
-          <View style={styles.badgeContainer}>
-            <Text style={styles.badgeText}>
-              {Object.keys(levelStars).length >= 100 ? '🦉 გენიოსი' : 
-               Object.keys(levelStars).length >= 50 ? '🧠 მოაზროვნე' : 
-               Object.keys(levelStars).length >= 10 ? '🔍 მაძიებელი' : '🥚 დამწყები'}
+          <TouchableOpacity 
+            style={[styles.badgeContainer, { backgroundColor: userLeague.current.bgColor, borderColor: userLeague.current.borderColor }]}
+            onPress={() => router.push('/stats')}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.badgeText, { color: userLeague.current.color }]}>
+              {userLeague.current.icon} {userLeague.current.name} • {userLeague.current.title}
             </Text>
-          </View>
+          </TouchableOpacity>
         </View>
         <Text style={[styles.subtitle, { color: activeColors.text }]}>აირჩიეთ სირთულე და დონე</Text>
       </View>
@@ -198,6 +235,40 @@ export default function LevelSelection() {
             <Text style={styles.dailyBtnText}>
               {levelStars[getDailyLevel().id] ? '✓' : 'თამაში'}
             </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.dailyCard, { backgroundColor: '#2B8A3E', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🟩 დღის სიტყვა (Wordle)</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              {wordleCompleted ? 'დღეს უკვე გამოიცანით! ✓' : 'გამოიცანი 5-ასოიანი სიტყვა (+40 💰)'}
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={[styles.dailyBtn, wordleCompleted ? styles.dailyBtnCompleted : null]}
+            onPress={() => router.push('/wordle')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.dailyBtnText}>
+              {wordleCompleted ? 'ნახვა' : 'თამაში'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.dailyCard, { backgroundColor: '#E8590C', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🎯 სიტყვების ანაგრამა</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              ააწყვე არეული ასოები 60 წამში!
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.dailyBtn}
+            onPress={() => router.push('/anagram')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.dailyBtnText}>თამაში</Text>
           </TouchableOpacity>
         </View>
 
@@ -288,14 +359,14 @@ const styles = StyleSheet.create({
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    marginBottom: 10,
+    paddingHorizontal: 16,
+    marginBottom: 12,
     alignItems: 'center',
   },
   settingsBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#F1F3F5',
     justifyContent: 'center',
     alignItems: 'center',
@@ -303,25 +374,49 @@ const styles = StyleSheet.create({
     borderColor: '#DEE2E6',
   },
   settingsIcon: {
-    fontSize: 20,
+    fontSize: 18,
   },
   topLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
-  shopBtn: {
-    height: 40,
-    borderRadius: 20,
+  topRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  streakBadge: {
+    height: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF4E6',
+    paddingHorizontal: 8,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: '#FFD8A8',
+  },
+  streakIcon: {
+    fontSize: 14,
+    marginRight: 3,
+  },
+  streakText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#E8590C',
+  },
+  rewardBtn: {
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#E7F5FF',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 15,
+    paddingHorizontal: 10,
     borderWidth: 1,
     borderColor: '#74C0FC',
   },
-  shopIcon: {
-    fontSize: 14,
+  rewardIcon: {
+    fontSize: 13,
     fontWeight: 'bold',
     color: '#1864AB',
   },
@@ -344,21 +439,21 @@ const styles = StyleSheet.create({
     color: '#D9480F',
   },
   coinBadge: {
+    height: 38,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF9DB',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingHorizontal: 10,
+    borderRadius: 19,
     borderWidth: 1,
     borderColor: '#F0E68C',
   },
   coinIcon: {
-    fontSize: 16,
-    marginRight: 6,
+    fontSize: 15,
+    marginRight: 4,
   },
   coinText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: 'bold',
     color: '#D4AF37',
   },

@@ -1,4 +1,4 @@
-export type ThemeId = 'default' | 'ocean' | 'forest' | 'dark';
+export type ThemeId = 'default' | 'ocean' | 'forest' | 'dark' | 'neon' | 'gold' | 'heritage';
 
 export interface ThemeColors {
   background: string;
@@ -39,7 +39,7 @@ export const Themes: Record<ThemeId, { name: string; price: number; icon: string
   },
   ocean: {
     name: 'ოკეანე',
-    price: 200,
+    price: 150,
     icon: '🌊',
     colors: {
       background: '#E3FAFC',
@@ -59,7 +59,7 @@ export const Themes: Record<ThemeId, { name: string; price: number; icon: string
   },
   forest: {
     name: 'ტყე',
-    price: 250,
+    price: 200,
     icon: '🌲',
     colors: {
       background: '#EBFBEE',
@@ -79,7 +79,7 @@ export const Themes: Record<ThemeId, { name: string; price: number; icon: string
   },
   dark: {
     name: 'ბნელი',
-    price: 300,
+    price: 250,
     icon: '🌙',
     colors: {
       background: '#212529',
@@ -95,6 +95,66 @@ export const Themes: Record<ThemeId, { name: string; price: number; icon: string
       keyboardBackground: '#212529',
       keyBackground: '#343A40',
       keyText: '#F8F9FA',
+    }
+  },
+  neon: {
+    name: 'ნეონი',
+    price: 300,
+    icon: '🌌',
+    colors: {
+      background: '#0F0E17',
+      headerBackground: '#1B192E',
+      text: '#FFFFFE',
+      primary: '#FF007F',
+      secondary: '#2E2B4D',
+      cellBackground: '#1B192E',
+      cellBorder: '#FF007F',
+      cellText: '#00F0FF',
+      cellActive: '#381E48',
+      cellCompleted: '#1A3348',
+      keyboardBackground: '#131124',
+      keyBackground: '#24213D',
+      keyText: '#FFFFFE',
+    }
+  },
+  gold: {
+    name: 'ოქროსფერი',
+    price: 350,
+    icon: '👑',
+    colors: {
+      background: '#141414',
+      headerBackground: '#1E1E1E',
+      text: '#F5D061',
+      primary: '#D4AF37',
+      secondary: '#2A2A2A',
+      cellBackground: '#222222',
+      cellBorder: '#D4AF37',
+      cellText: '#F5D061',
+      cellActive: '#3A321A',
+      cellCompleted: '#2A2412',
+      keyboardBackground: '#181818',
+      keyBackground: '#2C2C2C',
+      keyText: '#F5D061',
+    }
+  },
+  heritage: {
+    name: 'ორნამენტი',
+    price: 400,
+    icon: '🏛️',
+    colors: {
+      background: '#FDF8F0',
+      headerBackground: '#F4ECE1',
+      text: '#4A2E18',
+      primary: '#C92A2A',
+      secondary: '#EADBCE',
+      cellBackground: '#FFFFFF',
+      cellBorder: '#D4B89C',
+      cellText: '#4A2E18',
+      cellActive: '#FFF0DF',
+      cellCompleted: '#FCE8E6',
+      keyboardBackground: '#EADBCE',
+      keyBackground: '#FAF5EE',
+      keyText: '#4A2E18',
     }
   }
 };

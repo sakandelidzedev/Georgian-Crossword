@@ -18,26 +18,29 @@ export interface Quest {
 
 const DEFAULT_QUESTS: Quest[] = [
   { id: 'q1', title: 'გამოიცანი 10 სიტყვა', type: 'words', target: 10, progress: 0, rewardSpins: 1, completed: false, claimed: false },
-  { id: 'q2', title: 'გამოიცანი 50 სიტყვა', type: 'words', target: 50, progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'q4', title: 'დაასრულე 5 დონე', type: 'levels', target: 5, progress: 0, rewardSpins: 1, completed: false, claimed: false },
-  { id: 'q5', title: 'დაასრულე 10 დონე', type: 'levels', target: 10, progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'q8', title: 'დაასრულე 20 დონე', type: 'levels', target: 20, progress: 0, rewardSpins: 3, completed: false, claimed: false },
-  { id: 'q9', title: 'დაასრულე 30 დონე', type: 'levels', target: 30, progress: 0, rewardSpins: 4, completed: false, claimed: false },
-  { id: 'q10', title: 'დაასრულე 50 დონე', type: 'levels', target: 50, progress: 0, rewardSpins: 5, completed: false, claimed: false },
-  { id: 'q11', title: 'დაასრულე 70 დონე', type: 'levels', target: 70, progress: 0, rewardSpins: 7, completed: false, claimed: false },
+  { id: 'q2', title: 'გამოიცანი 30 სიტყვა', type: 'words', target: 30, progress: 0, rewardSpins: 2, completed: false, claimed: false },
+  
+  { id: 'q3', title: 'დაასრულე 1 დონე', type: 'levels', target: 1, progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'q4', title: 'დაასრულე 3 დონე', type: 'levels', target: 3, progress: 0, rewardSpins: 2, completed: false, claimed: false },
+  { id: 'q5', title: 'დაასრულე 5 დონე', type: 'levels', target: 5, progress: 0, rewardSpins: 3, completed: false, claimed: false },
   
   // Category quests
-  { id: 'qc1', title: 'გეოგრაფია: 5 დონე', type: 'levels', target: 5, category: 'geography', progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'qc2', title: 'ისტორია: 5 დონე', type: 'levels', target: 5, category: 'history', progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'qc3', title: 'ლიტერატურა: 5 დონე', type: 'levels', target: 5, category: 'literature', progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'qc4', title: 'კინო და თეატრი: 5 დონე', type: 'levels', target: 5, category: 'cinema', progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'qc5', title: 'სპორტი: 5 დონე', type: 'levels', target: 5, category: 'sports', progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'qc6', title: 'მითოლოგია: 5 დონე', type: 'levels', target: 5, category: 'mythology', progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'qc7', title: 'კულინარია: 5 დონე', type: 'levels', target: 5, category: 'culinary', progress: 0, rewardSpins: 2, completed: false, claimed: false },
+  { id: 'qc1', title: 'გეოგრაფია: 1 დონე', type: 'levels', target: 1, category: 'geography', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc2', title: 'ისტორია: 1 დონე', type: 'levels', target: 1, category: 'history', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc3', title: 'ლიტერატურა: 1 დონე', type: 'levels', target: 1, category: 'literature', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc4', title: 'კინო და თეატრი: 1 დონე', type: 'levels', target: 1, category: 'cinema', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc5', title: 'სპორტი: 1 დონე', type: 'levels', target: 1, category: 'sports', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc6', title: 'მითოლოგია: 1 დონე', type: 'levels', target: 1, category: 'mythology', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc7', title: 'კულინარია: 1 დონე', type: 'levels', target: 1, category: 'culinary', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc8', title: 'მეცნიერება: 1 დონე', type: 'levels', target: 1, category: 'science', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc9', title: 'ბუნება: 1 დონე', type: 'levels', target: 1, category: 'nature', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc10', title: 'მუსიკა: 1 დონე', type: 'levels', target: 1, category: 'music', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc11', title: 'საქართველო: 1 დონე', type: 'levels', target: 1, category: 'georgia', progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'qc12', title: 'ტექნოლოგიები: 1 დონე', type: 'levels', target: 1, category: 'tech', progress: 0, rewardSpins: 1, completed: false, claimed: false },
   
-  { id: 'q6', title: 'ითამაშე 5 წუთი', type: 'time', target: 300, progress: 0, rewardSpins: 1, completed: false, claimed: false },
-  { id: 'q7', title: 'ითამაშე 15 წუთი', type: 'time', target: 900, progress: 0, rewardSpins: 2, completed: false, claimed: false },
-  { id: 'q12', title: 'ითამაშე 30 წუთი', type: 'time', target: 1800, progress: 0, rewardSpins: 3, completed: false, claimed: false },
+  { id: 'q6', title: 'ითამაშე 3 წუთი', type: 'time', target: 180, progress: 0, rewardSpins: 1, completed: false, claimed: false },
+  { id: 'q7', title: 'ითამაშე 10 წუთი', type: 'time', target: 600, progress: 0, rewardSpins: 2, completed: false, claimed: false },
+  { id: 'q8', title: 'ითამაშე 20 წუთი', type: 'time', target: 1200, progress: 0, rewardSpins: 3, completed: false, claimed: false },
 ];
 
 const getTodayString = () => {

@@ -1,5 +1,6 @@
 import { InterstitialAd, RewardedAd, TestIds, AdEventType, RewardedAdEventType } from 'react-native-google-mobile-ads';
 import { Platform } from 'react-native';
+import mobileAds from 'react-native-google-mobile-ads';
 
 export { AdEventType, RewardedAdEventType };
 
@@ -13,22 +14,18 @@ export let rewarded: any = null;
 
 let isInitialized = false;
 
-import mobileAds from 'react-native-google-mobile-ads';
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
-
 export const initializeAds = async () => {
   try {
-    if (Platform.OS === 'ios') {
-      await requestTrackingPermissionsAsync();
-    }
     await mobileAds().initialize();
     isInitialized = true;
 
     interstitial = InterstitialAd.createForAdRequest(interstitialAdUnitId, {
+      requestNonPersonalizedAdsOnly: true,
       keywords: ['crossword', 'puzzle', 'game'],
     });
 
     rewarded = RewardedAd.createForAdRequest(rewardedAdUnitId, {
+      requestNonPersonalizedAdsOnly: true,
       keywords: ['crossword', 'puzzle', 'game'],
     });
 
@@ -47,3 +44,4 @@ export const loadAds = () => {
     rewarded.load();
   }
 };
+

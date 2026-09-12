@@ -41,6 +41,10 @@ export default function GameScreen() {
   const [activeWord, setActiveWord] = useState<CrosswordWord | null>(null);
   const [errorCells, setErrorCells] = useState<Set<string>>(new Set());
   
+  const [bombedLetters, setBombedLetters] = useState<Set<string>>(new Set());
+  const [zoomScale, setZoomScale] = useState<number>(1);
+  const errorCountRef = useRef(0);
+
   const [timeSeconds, setTimeSeconds] = useState(0);
   const [isWon, setIsWon] = useState(false);
   const [showWinModal, setShowWinModal] = useState(false);
@@ -89,54 +93,74 @@ export default function GameScreen() {
     loadedLevelIdRef.current = null;
     setUserInputs({});
     setErrorCells(new Set());
+    setBombedLetters(new Set());
     setIsWon(false);
     setTimeSeconds(0);
+    errorCountRef.current = 0;
 
     if (level && level.words.length > 0) {
       selectWord(level.words[0]);
     }
 
-    // Build valid cells set for current level
+    // Build valid cells set and full solution for current level
     const validCells = new Set<string>();
+    const fullSolution: Record<string, string> = {};
     level.words.forEach(w => {
       let r = w.row;
       let c = w.col;
       for (let i = 0; i < w.word.length; i++) {
         validCells.add(`${r}-${c}`);
+        fullSolution[`${r}-${c}`] = w.word[i];
         if (w.direction === 'across') c++; else r++;
       }
     });
     
-    getSavedBoardState(level.id).then(savedState => {
+    Promise.all([
+      getSavedBoardState(level.id),
+      getLevelStars(),
+      getSavedTime(level.id),
+      getCoins()
+    ]).then(([savedState, starsMap, savedTime, c]) => {
       if (isCancelled) return;
-      const cleanState: Record<string, string> = {};
-      if (savedState) {
+
+      const isAlreadyWon = Boolean(starsMap && starsMap[level.id] && starsMap[level.id] > 0);
+      let cleanState: Record<string, string> = {};
+
+      if (savedState && Object.keys(savedState).length > 0) {
         for (const [key, val] of Object.entries(savedState)) {
           if (validCells.has(key)) {
             cleanState[key] = val;
           }
         }
       }
+
+      // If level was previously completed, ensure the board is fully restored
+      if (isAlreadyWon) {
+        const hasAllLetters = Array.from(validCells).every(cellKey => cleanState[cellKey] === fullSolution[cellKey]);
+        if (!hasAllLetters) {
+          cleanState = { ...fullSolution };
+          saveBoardState(level.id, cleanState);
+        }
+        setIsWon(true);
+      }
+
       setUserInputs(cleanState);
       loadedLevelIdRef.current = level.id;
-    });
 
-    getSavedTime(level.id).then(savedTime => {
-      if (isCancelled) return;
       if (savedTime > 0) {
         setTimeSeconds(savedTime);
       }
+      setCoins(c);
+
+      // Only start timer if level is not yet won
+      if (!isAlreadyWon) {
+        if (timerRef.current) clearInterval(timerRef.current);
+        timerRef.current = setInterval(() => {
+          setTimeSeconds(s => s + 1);
+        }, 1000);
+      }
     });
 
-    getCoins().then(c => {
-      if (!isCancelled) setCoins(c);
-    });
-    
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      setTimeSeconds(s => s + 1);
-    }, 1000);
-    
     return () => {
       isCancelled = true;
       if (timerRef.current) clearInterval(timerRef.current);
@@ -169,6 +193,7 @@ export default function GameScreen() {
   const selectWord = (word: CrosswordWord) => {
     setActiveWord(word);
     setSelectedDirection(word.direction);
+    setBombedLetters(new Set()); // Reset bombed letters for new word
     let firstEmpty = null;
     let r = word.row;
     let c = word.col;
@@ -241,7 +266,15 @@ export default function GameScreen() {
     const isNewLevel = !oldStarsMap[level.id];
 
     await saveLevelStars(level.id, stars);
-    await updateStats({ levelsCompleted: 1, totalPlayTime: timeSeconds });
+    
+    const wasFlawless = errorCountRef.current === 0;
+    const wasFast = timeSeconds <= 60;
+    await updateStats({ 
+      levelsCompleted: 1, 
+      totalPlayTime: timeSeconds,
+      ...(wasFlawless ? { flawlessWins: 1 } : {}),
+      ...(wasFast ? { fastWins: 1 } : {})
+    });
     
     // level.id is usually "category-index", e.g., "geography-1"
     const category = level.id.split('-')[0];
@@ -288,7 +321,8 @@ export default function GameScreen() {
       time: timeSeconds,
       nextLevelId, 
       title: titleEarned 
-    });setShowWinModal(true);
+    });
+    setShowWinModal(true);
   };
 
   const checkWinCondition = (newInputs: Record<string, string>) => {
@@ -374,6 +408,7 @@ export default function GameScreen() {
         }
 
         if (wordHasError) {
+          errorCountRef.current++;
           setErrorCells(newErrorCells);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         } else {
@@ -396,6 +431,7 @@ export default function GameScreen() {
         if (nextWord) {
           setActiveWord(nextWord);
           setSelectedDirection(nextWord.direction);
+          setBombedLetters(new Set());
           let r = nextWord.row;
           let c = nextWord.col;
           for (let i = 0; i < nextWord.word.length; i++) {
@@ -480,6 +516,35 @@ export default function GameScreen() {
     }
   };
 
+  const useBomb = async () => {
+    if (!activeWord || isWon) return;
+    if (completedWords.has(activeWord.id)) return;
+    if (coins < 15) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      alert("არასაკმარისი მონეტა. გჭირდებათ 15 მონეტა.");
+      return;
+    }
+    
+    const wordChars = new Set(activeWord.word.split(''));
+    const wrongLetters = Array.from(allowedLetters).filter(l => !wordChars.has(l) && !bombedLetters.has(l));
+    
+    if (wrongLetters.length === 0) {
+      alert("ამ სიტყვისთვის ყველა ზედმეტი ასო უკვე ამოღებულია!");
+      return;
+    }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const newCoins = coins - 15;
+    setCoins(newCoins);
+    await updateCoinsStorage(newCoins);
+
+    const shuffled = wrongLetters.sort(() => 0.5 - Math.random());
+    const toBomb = shuffled.slice(0, 4);
+    const nextBombed = new Set(bombedLetters);
+    toBomb.forEach(l => nextBombed.add(l));
+    setBombedLetters(nextBombed);
+  };
+
   const useMagicWand = async () => {
     if (!selectedCell || !activeWord || isWon) return;
     if (completedWords.has(activeWord.id)) return;
@@ -506,9 +571,26 @@ export default function GameScreen() {
     setUserInputs(newInputs);
     if (errorCells.size > 0) setErrorCells(new Set());
     
+    playCorrectWord();
     updateStats({ wordsGuessed: 1 });
     updateQuestProgress('words', 1);
     checkWinCondition(newInputs);
+  };
+
+  const replayLevel = async () => {
+    setUserInputs({});
+    setErrorCells(new Set());
+    setBombedLetters(new Set());
+    setIsWon(false);
+    setTimeSeconds(0);
+    errorCountRef.current = 0;
+    await saveBoardState(level.id, {});
+    if (level.words.length > 0) selectWord(level.words[0]);
+
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setTimeSeconds(s => s + 1);
+    }, 1000);
   };
 
   const checkErrors = async () => {
@@ -556,12 +638,9 @@ export default function GameScreen() {
     
     const goNext = () => {
       if (winData.nextLevelId) {
-        setUserInputs({});
-        setIsWon(false);
-        setTimeSeconds(0);
         router.replace(`/game/${winData.nextLevelId}`);
       } else {
-        router.push('/');
+        router.replace('/');
       }
     };
 
@@ -662,12 +741,58 @@ export default function GameScreen() {
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#E7F5FF', borderColor: '#339AF0' }]} onPress={useHint}>
           <Text style={[styles.actionBtnText, { color: '#1864AB' }]}>💡 ასო (10)</Text>
         </TouchableOpacity>
+        <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FFF5F5', borderColor: '#FF8787' }]} onPress={useBomb}>
+          <Text style={[styles.actionBtnText, { color: '#E03131' }]}>💣 ბომბი (15)</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#7950F2', borderColor: '#6741D9' }]} onPress={useMagicWand}>
           <Text style={[styles.actionBtnText, { color: '#FFFFFF' }]}>🪄 სიტყვა (50)</Text>
         </TouchableOpacity>
+        {isWon && (
+          <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FFF9DB', borderColor: '#FAB005' }]} onPress={replayLevel}>
+            <Text style={[styles.actionBtnText, { color: '#F08C00' }]}>🔄 თავიდან</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.gridContainer}>
+        {/* ZOOM CONTROLS */}
+        <View style={styles.zoomControls}>
+          <TouchableOpacity 
+            style={[styles.zoomBtn, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setZoomScale(z => Math.min(Number((z + 0.2).toFixed(1)), 2.0));
+            }}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.zoomBtnText, { color: theme.text }]}>➕</Text>
+          </TouchableOpacity>
+
+          {zoomScale !== 1 && (
+            <TouchableOpacity 
+              style={[styles.zoomBtn, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setZoomScale(1);
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.zoomBtnText, { color: theme.primary, fontSize: 10, fontWeight: 'bold' }]}>1x</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity 
+            style={[styles.zoomBtn, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setZoomScale(z => Math.max(Number((z - 0.2).toFixed(1)), 0.6));
+            }}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.zoomBtnText, { color: theme.text }]}>➖</Text>
+          </TouchableOpacity>
+        </View>
+
         <ScrollView 
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
@@ -688,6 +813,7 @@ export default function GameScreen() {
               onCellSelected={handleCellSelected}
               errorCells={errorCells}
               completedWords={completedWords}
+              zoomScale={zoomScale}
             />
           </ScrollView>
         </ScrollView>
@@ -698,6 +824,7 @@ export default function GameScreen() {
           onKeyPress={handleKeyPress} 
           onBackspace={handleBackspace} 
           allowedLetters={allowedLetters}
+          bombedLetters={bombedLetters}
         />
       </View>
 
@@ -1031,5 +1158,29 @@ const styles = StyleSheet.create({
     color: '#212529',
     fontSize: 16,
     fontWeight: '800',
+  },
+  zoomControls: {
+    position: 'absolute',
+    right: 14,
+    top: 14,
+    zIndex: 10,
+    gap: 6,
+  },
+  zoomBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  zoomBtnText: {
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });

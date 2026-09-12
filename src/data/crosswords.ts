@@ -45,7 +45,11 @@ export const getDailyLevel = (): CrosswordLevel => {
   }
   
   const all = getAllLevels();
-  const baseLevel = all[0];
+  let dayHash = 0;
+  for (let i = 0; i < dateStr.length; i++) {
+    dayHash = (dayHash * 31 + dateStr.charCodeAt(i)) >>> 0;
+  }
+  const baseLevel = all[dayHash % all.length];
   
   return {
     ...baseLevel,

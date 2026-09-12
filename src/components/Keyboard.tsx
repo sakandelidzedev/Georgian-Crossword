@@ -45,9 +45,10 @@ interface KeyboardProps {
   onKeyPress: (key: string) => void;
   onBackspace: () => void;
   allowedLetters?: Set<string>;
+  bombedLetters?: Set<string>;
 }
 
-function Keyboard({ onKeyPress, onBackspace, allowedLetters }: KeyboardProps) {
+function Keyboard({ onKeyPress, onBackspace, allowedLetters, bombedLetters }: KeyboardProps) {
   const { isSmartKeyboard, currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
   const insets = useSafeAreaInsets();
@@ -57,7 +58,8 @@ function Keyboard({ onKeyPress, onBackspace, allowedLetters }: KeyboardProps) {
       {KEYBOARD_ROWS.map((row, i) => (
         <View key={i} style={styles.row}>
           {row.map((letter) => {
-            const isAllowed = !isSmartKeyboard || !allowedLetters || allowedLetters.has(letter);
+            const isBombed = bombedLetters && bombedLetters.has(letter);
+            const isAllowed = !isBombed && (!isSmartKeyboard || !allowedLetters || allowedLetters.has(letter));
             return (
               <KeyButton
                 key={letter}

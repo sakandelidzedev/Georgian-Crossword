@@ -15,14 +15,14 @@
     },
     "ios": {
       "bundleIdentifier": "com.sakandelidze.crossword",
-      "buildNumber": "16",
-      "icon": "./assets/expo.icon",
+      "buildNumber": "20",
+      "icon": "./assets/images/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "versionCode": 14,
+      "versionCode": 16,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -67,12 +67,6 @@
         {
           "icon": "./assets/images/android-icon-monochrome.png",
           "color": "#208AEF"
-        }
-      ],
-      [
-        "expo-tracking-transparency",
-        {
-          "userTrackingPermission": "აპლიკაცია იყენებს თქვენს მონაცემებს, რათა გაჩვენოთ თქვენზე მორგებული რეკლამები."
         }
       ],
       "expo-font"

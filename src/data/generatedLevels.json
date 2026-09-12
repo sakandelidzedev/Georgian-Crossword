@@ -16488,7 +16488,7 @@
           {
             "id": "11-1-across",
             "word": "რატატუი",
-            "clue": "ფრანგული ბოსტნეულის შチュー",
+            "clue": "ფრანგული ბოსტნეულის ჩაშუშული",
             "row": 11,
             "col": 1,
             "direction": "across",
@@ -17188,6 +17188,6075 @@
             "col": 3,
             "direction": "across",
             "number": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "science",
+    "name": "🚀 მეცნიერება და კოსმოსი",
+    "description": "ასტრონომია და ფიზიკა",
+    "levels": [
+      {
+        "id": "science-1",
+        "levelNumber": 1,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "7-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "14-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "9-0-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "11-0-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "1-6-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 1,
+            "col": 6,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "3-6-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 14
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-2",
+        "levelNumber": 2,
+        "rows": 21,
+        "cols": 18,
+        "words": [
+          {
+            "id": "12-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 12,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 4,
+            "col": 9,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "12-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 12,
+            "col": 5,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "12-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 12,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "11-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 11,
+            "col": 7,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "6-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 6,
+            "col": 13,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "11-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 11,
+            "col": 11,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "4-5-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 4,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "7-6-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 7,
+            "col": 6,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "18-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 18,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "0-5-down",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 0,
+            "col": 5,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "20-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 20,
+            "col": 2,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "13-0-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 13,
+            "col": 0,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "6-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 6,
+            "col": 13,
+            "direction": "across",
+            "number": 14
+          },
+          {
+            "id": "12-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 12,
+            "col": 14,
+            "direction": "down",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-3",
+        "levelNumber": 3,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "7-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "9-0-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "11-0-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "14-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "1-6-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 1,
+            "col": 6,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "3-6-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 14
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-4",
+        "levelNumber": 4,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "7-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "9-0-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "14-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "1-6-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 1,
+            "col": 6,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "11-0-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "3-6-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 14
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-5",
+        "levelNumber": 5,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "7-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "7-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "0-5-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 0,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "3-6-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "14-0-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "6-12-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 6,
+            "col": 12,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "9-0-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 14
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-6",
+        "levelNumber": 6,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "7-7-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-11-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "14-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "9-0-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "11-0-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "0-5-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 0,
+            "col": 5,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "3-6-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 14
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-7",
+        "levelNumber": 7,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "7-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "7-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "0-5-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 0,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "3-6-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "9-0-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "11-0-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "14-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 14
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-8",
+        "levelNumber": 8,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "7-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "14-0-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "0-7-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 0,
+            "col": 7,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "9-0-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "11-0-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "3-6-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 14
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-9",
+        "levelNumber": 9,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "8-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 8,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "0-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "8-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 8,
+            "col": 5,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "8-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 8,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "7-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 7,
+            "col": 7,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 7,
+            "col": 11,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "2-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "1-6-across",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 1,
+            "col": 6,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "9-0-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "14-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "3-6-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "11-0-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "16-2-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 16,
+            "col": 2,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "8-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 8,
+            "col": 14,
+            "direction": "down",
+            "number": 14
+          },
+          {
+            "id": "2-13-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 2,
+            "col": 13,
+            "direction": "across",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": "science-10",
+        "levelNumber": 10,
+        "rows": 21,
+        "cols": 15,
+        "words": [
+          {
+            "id": "12-5-across",
+            "word": "გრავიტაცია",
+            "clue": "მიზიდულობის ძალა",
+            "row": 12,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-9-down",
+            "word": "ტელესკოპი",
+            "clue": "ვარსკვლავებზე დასაკვირვებელი ხელსაწყო",
+            "row": 4,
+            "col": 9,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "12-5-down",
+            "word": "გალაქტიკა",
+            "clue": "ვარსკვლავთა უზარმაზარი სისტემა",
+            "row": 12,
+            "col": 5,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "12-9-down",
+            "word": "იუპიტერი",
+            "clue": "მზის სისტემის ყველაზე დიდი პლანეტა",
+            "row": 12,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "6-13-down",
+            "word": "მეტეორი",
+            "clue": "ჩამოვარდნილი ციური სხეული",
+            "row": 6,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "11-7-down",
+            "word": "სატურნი",
+            "clue": "რგოლებიანი პლანეტა",
+            "row": 11,
+            "col": 7,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "11-11-down",
+            "word": "მაგნიტი",
+            "clue": "რკინის მიმზიდველი სხეული",
+            "row": 11,
+            "col": 11,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "4-5-across",
+            "word": "რაკეტა",
+            "clue": "კოსმოსური ხომალდი",
+            "row": 4,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "18-0-across",
+            "word": "ფოტონი",
+            "clue": "სინათლის ელემენტარული ნაწილაკი",
+            "row": 18,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "7-4-across",
+            "word": "მთვარე",
+            "clue": "დედამიწის ბუნებრივი თანამგზავრი",
+            "row": 7,
+            "col": 4,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "13-0-across",
+            "word": "ვენერა",
+            "clue": "მზის სისტემის ყველაზე ცხელი პლანეტა",
+            "row": 13,
+            "col": 0,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "0-5-down",
+            "word": "ლაზერი",
+            "clue": "მძლავრი სინათლის სხივი",
+            "row": 0,
+            "col": 5,
+            "direction": "down",
+            "number": 12
+          },
+          {
+            "id": "15-0-across",
+            "word": "ორბიტა",
+            "clue": "ციური სხეულის მოძრაობის გზა",
+            "row": 15,
+            "col": 0,
+            "direction": "across",
+            "number": 13
+          },
+          {
+            "id": "20-4-across",
+            "word": "მარსი",
+            "clue": "წითელი პლანეტა",
+            "row": 20,
+            "col": 4,
+            "direction": "across",
+            "number": 14
+          },
+          {
+            "id": "12-14-down",
+            "word": "ატომი",
+            "clue": "ქიმიური ელემენტის უმცირესი ნაწილაკი",
+            "row": 12,
+            "col": 14,
+            "direction": "down",
+            "number": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nature",
+    "name": "🐾 ბუნება და ცხოველები",
+    "description": "ფაუნა და ფლორა",
+    "levels": [
+      {
+        "id": "nature-1",
+        "levelNumber": 1,
+        "rows": 15,
+        "cols": 17,
+        "words": [
+          {
+            "id": "7-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 7,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 4,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "3-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 3,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-11-down",
+            "word": "კენგურუ",
+            "clue": "ჩანთოსანი ავსტრალიელი",
+            "row": 5,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "3-13-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 3,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "9-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "5-1-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 5,
+            "col": 1,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "12-0-across",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "12-5-across",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 12,
+            "col": 5,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "4-12-across",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 4,
+            "col": 12,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "0-15-down",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 0,
+            "col": 15,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "11-1-down",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 11,
+            "col": 1,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "nature-2",
+        "levelNumber": 2,
+        "rows": 11,
+        "cols": 14,
+        "words": [
+          {
+            "id": "5-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 5,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "2-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 2,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "1-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 1,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-11-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "2-13-down",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "2-4-across",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 2,
+            "col": 4,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "7-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "10-1-across",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 10,
+            "col": 1,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "4-1-down",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 4,
+            "col": 1,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "8-7-across",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 8,
+            "col": 7,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "10-5-across",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 10,
+            "col": 5,
+            "direction": "across",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": "nature-3",
+        "levelNumber": 3,
+        "rows": 12,
+        "cols": 14,
+        "words": [
+          {
+            "id": "6-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 6,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "3-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 3,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 2,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "1-11-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 1,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "1-13-down",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 1,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "4-1-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 4,
+            "col": 1,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "8-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "11-1-across",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 11,
+            "col": 1,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "0-1-down",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 0,
+            "col": 1,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "6-13-down",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 6,
+            "col": 13,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "9-7-across",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 9,
+            "col": 7,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "1-0-across",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 1,
+            "col": 0,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "nature-4",
+        "levelNumber": 4,
+        "rows": 13,
+        "cols": 18,
+        "words": [
+          {
+            "id": "7-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 7,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 4,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "3-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 3,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-11-down",
+            "word": "კენგურუ",
+            "clue": "ჩანთოსანი ავსტრალიელი",
+            "row": 5,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "3-13-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 3,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "9-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "4-4-across",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 4,
+            "col": 4,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "12-2-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 12,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "7-13-across",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 7,
+            "col": 13,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "4-12-across",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 4,
+            "col": 12,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "7-1-down",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 7,
+            "col": 1,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "0-15-down",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 0,
+            "col": 15,
+            "direction": "down",
+            "number": 12
+          },
+          {
+            "id": "9-7-down",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 9,
+            "col": 7,
+            "direction": "down",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": "nature-5",
+        "levelNumber": 5,
+        "rows": 12,
+        "cols": 16,
+        "words": [
+          {
+            "id": "6-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 6,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "3-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 3,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 2,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "1-11-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 1,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "1-13-down",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 1,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "4-1-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 4,
+            "col": 1,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "8-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "6-13-down",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 6,
+            "col": 13,
+            "direction": "down",
+            "number": 8
+          },
+          {
+            "id": "11-1-across",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 11,
+            "col": 1,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "0-1-down",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 0,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "9-7-across",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 9,
+            "col": 7,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "8-12-across",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 8,
+            "col": 12,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "nature-6",
+        "levelNumber": 6,
+        "rows": 11,
+        "cols": 14,
+        "words": [
+          {
+            "id": "5-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 5,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "2-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 2,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "1-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 1,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-11-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "2-13-down",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "2-4-across",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 2,
+            "col": 4,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "10-5-across",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 10,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "10-1-across",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 10,
+            "col": 1,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "8-7-across",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 8,
+            "col": 7,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "4-1-down",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 4,
+            "col": 1,
+            "direction": "down",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": "nature-7",
+        "levelNumber": 7,
+        "rows": 13,
+        "cols": 14,
+        "words": [
+          {
+            "id": "5-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 5,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "2-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 2,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "1-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 1,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-11-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "0-13-down",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 0,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "3-1-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 3,
+            "col": 1,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "7-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "10-2-across",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 10,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "8-7-across",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 8,
+            "col": 7,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "5-13-down",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 5,
+            "col": 13,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "9-3-down",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 9,
+            "col": 3,
+            "direction": "down",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": "nature-8",
+        "levelNumber": 8,
+        "rows": 12,
+        "cols": 16,
+        "words": [
+          {
+            "id": "6-2-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 6,
+            "col": 2,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "3-3-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 3,
+            "col": 3,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-7-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 2,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "4-9-down",
+            "word": "კენგურუ",
+            "clue": "ჩანთოსანი ავსტრალიელი",
+            "row": 4,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "2-11-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 2,
+            "col": 11,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "3-2-across",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 3,
+            "col": 2,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "8-0-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "11-2-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 11,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "3-10-across",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 3,
+            "col": 10,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "7-0-down",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 7,
+            "col": 0,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "6-11-across",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 6,
+            "col": 11,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "0-13-down",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 0,
+            "col": 13,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "nature-9",
+        "levelNumber": 9,
+        "rows": 14,
+        "cols": 18,
+        "words": [
+          {
+            "id": "6-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 6,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "3-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 3,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 2,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "4-11-down",
+            "word": "კენგურუ",
+            "clue": "ჩანთოსანი ავსტრალიელი",
+            "row": 4,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "2-13-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 2,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "8-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "3-4-across",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 3,
+            "col": 4,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "11-2-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 11,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "3-12-across",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 3,
+            "col": 12,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "4-1-down",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 4,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "6-13-across",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 6,
+            "col": 13,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "9-7-down",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 9,
+            "col": 7,
+            "direction": "down",
+            "number": 12
+          },
+          {
+            "id": "0-15-down",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 0,
+            "col": 15,
+            "direction": "down",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": "nature-10",
+        "levelNumber": 10,
+        "rows": 14,
+        "cols": 18,
+        "words": [
+          {
+            "id": "7-4-across",
+            "word": "ფარშავანგი",
+            "clue": "ულამაზესკუდიანი ფრინველი",
+            "row": 7,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-5-down",
+            "word": "ევკალიპტი",
+            "clue": "მარადმწვანე სამკურნალო ხე",
+            "row": 4,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "3-9-down",
+            "word": "პინგვინი",
+            "clue": "ანტარქტიდის ფრინველი",
+            "row": 3,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-11-down",
+            "word": "კენგურუ",
+            "clue": "ჩანთოსანი ავსტრალიელი",
+            "row": 5,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "3-13-down",
+            "word": "დელფინი",
+            "clue": "ჭკვიანი ზღვის ძუძუმწოვარი",
+            "row": 3,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "4-4-across",
+            "word": "ვეფხვი",
+            "clue": "დიდი ზოლიანი მტაცებელი",
+            "row": 4,
+            "col": 4,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "9-0-across",
+            "word": "ჟირაფი",
+            "clue": "ყველაზე მაღალი ცხოველი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "12-2-across",
+            "word": "არწივი",
+            "clue": "მტაცებელ ფრინველთა მეფე",
+            "row": 12,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "3-13-across",
+            "word": "დათვი",
+            "clue": "მურა ტყის ბინადარი",
+            "row": 3,
+            "col": 13,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "7-1-down",
+            "word": "სპილო",
+            "clue": "ხორთუმიანი გოლიათი",
+            "row": 7,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "9-7-down",
+            "word": "მელია",
+            "clue": "ცბიერი ტყის ცხოველი",
+            "row": 9,
+            "col": 7,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "7-13-across",
+            "word": "ირემი",
+            "clue": "რქებიანი ტყის ბინადარი",
+            "row": 7,
+            "col": 13,
+            "direction": "across",
+            "number": 12
+          },
+          {
+            "id": "0-17-down",
+            "word": "გედი",
+            "clue": "თეთრი მოხდენილი ფრინველი",
+            "row": 0,
+            "col": 17,
+            "direction": "down",
+            "number": 13
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "music",
+    "name": "🎵 მუსიკა და ხელოვნება",
+    "description": "ჰანგები და საკრავები",
+    "levels": [
+      {
+        "id": "music-1",
+        "levelNumber": 1,
+        "rows": 16,
+        "cols": 17,
+        "words": [
+          {
+            "id": "8-6-across",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 8,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "8-6-down",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 8,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "7-12-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 7,
+            "col": 12,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "2-7-down",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 2,
+            "col": 7,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "6-9-down",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 6,
+            "col": 9,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "9-0-across",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 9,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "14-0-across",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 14,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "12-0-across",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "14-11-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 14,
+            "col": 11,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "3-4-across",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 3,
+            "col": 4,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "5-1-down",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 5,
+            "col": 1,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "0-9-down",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-2",
+        "levelNumber": 2,
+        "rows": 14,
+        "cols": 20,
+        "words": [
+          {
+            "id": "9-8-across",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 9,
+            "col": 8,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-8-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 5,
+            "col": 8,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "5-10-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 5,
+            "col": 10,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "7-13-down",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 7,
+            "col": 13,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "5-2-across",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 5,
+            "col": 2,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "7-15-down",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 7,
+            "col": 15,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "0-3-down",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 0,
+            "col": 3,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "12-2-across",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 12,
+            "col": 2,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "4-6-down",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 4,
+            "col": 6,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "1-0-across",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 1,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "13-15-across",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 13,
+            "col": 15,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "3-2-across",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 3,
+            "col": 2,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-3",
+        "levelNumber": 3,
+        "rows": 12,
+        "cols": 17,
+        "words": [
+          {
+            "id": "6-6-across",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 6,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "2-6-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 2,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-8-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 2,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-10-down",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 5,
+            "col": 10,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "0-12-down",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 0,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "2-0-across",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 2,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "11-5-across",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 11,
+            "col": 5,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "1-10-across",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 1,
+            "col": 10,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "9-1-across",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 9,
+            "col": 1,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "8-10-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 8,
+            "col": 10,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "2-2-down",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 2,
+            "col": 2,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "3-12-across",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 3,
+            "col": 12,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-4",
+        "levelNumber": 4,
+        "rows": 16,
+        "cols": 15,
+        "words": [
+          {
+            "id": "9-6-across",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 9,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-6-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 5,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-9-down",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 2,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "9-10-down",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 9,
+            "col": 10,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "4-12-down",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 4,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "5-0-across",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 5,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "11-1-across",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 11,
+            "col": 1,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "3-5-across",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 3,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "14-9-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 14,
+            "col": 9,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "0-1-down",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 0,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "12-10-across",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 12,
+            "col": 10,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "5-11-across",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 5,
+            "col": 11,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-5",
+        "levelNumber": 5,
+        "rows": 18,
+        "cols": 13,
+        "words": [
+          {
+            "id": "10-5-across",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 10,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "10-5-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 10,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "3-6-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 3,
+            "col": 6,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "10-7-down",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 10,
+            "col": 7,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "9-9-down",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 9,
+            "col": 9,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "9-11-down",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 9,
+            "col": 11,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "15-1-across",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 15,
+            "col": 1,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "3-0-across",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 3,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "11-0-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "17-0-across",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 17,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "13-1-across",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 13,
+            "col": 1,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "0-1-down",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 0,
+            "col": 1,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-6",
+        "levelNumber": 6,
+        "rows": 18,
+        "cols": 17,
+        "words": [
+          {
+            "id": "10-5-across",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 10,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-6-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 4,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "10-9-down",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 10,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "9-12-down",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 9,
+            "col": 12,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "5-5-across",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 5,
+            "col": 5,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "7-0-across",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "14-3-across",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 14,
+            "col": 3,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "16-3-across",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 16,
+            "col": 3,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "0-11-down",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "13-11-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 13,
+            "col": 11,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "11-12-across",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 11,
+            "col": 12,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "15-11-across",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 15,
+            "col": 11,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-7",
+        "levelNumber": 7,
+        "rows": 11,
+        "cols": 17,
+        "words": [
+          {
+            "id": "4-6-across",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 4,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "0-6-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 0,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-8-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 0,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "3-10-down",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 3,
+            "col": 10,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "3-12-down",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 3,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-0-across",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "0-0-across",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 0,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "4-1-down",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 4,
+            "col": 1,
+            "direction": "down",
+            "number": 8
+          },
+          {
+            "id": "9-5-across",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 9,
+            "col": 5,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "9-12-across",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 9,
+            "col": 12,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "7-3-down",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 7,
+            "col": 3,
+            "direction": "down",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": "music-8",
+        "levelNumber": 8,
+        "rows": 17,
+        "cols": 18,
+        "words": [
+          {
+            "id": "9-6-across",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 9,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-6-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 5,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "5-8-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 5,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "6-10-down",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 6,
+            "col": 10,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "3-12-down",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 3,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "12-0-across",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "5-0-across",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 5,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "10-1-down",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 10,
+            "col": 1,
+            "direction": "down",
+            "number": 8
+          },
+          {
+            "id": "6-12-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 6,
+            "col": 12,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "0-1-down",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 0,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "4-12-across",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 4,
+            "col": 12,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "12-3-down",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 12,
+            "col": 3,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-9",
+        "levelNumber": 9,
+        "rows": 15,
+        "cols": 14,
+        "words": [
+          {
+            "id": "7-6-across",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 7,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "7-6-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 7,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-7-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 0,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "1-10-down",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 1,
+            "col": 10,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "1-12-down",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 1,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-9-down",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 7,
+            "col": 9,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "14-2-across",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 14,
+            "col": 2,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "8-0-across",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "10-1-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 10,
+            "col": 1,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "5-3-across",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 5,
+            "col": 3,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "1-4-across",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 1,
+            "col": 4,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "10-9-across",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 10,
+            "col": 9,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "music-10",
+        "levelNumber": 10,
+        "rows": 13,
+        "cols": 18,
+        "words": [
+          {
+            "id": "9-6-across",
+            "word": "სიმფონია",
+            "clue": "დიდი მუსიკალური ნაწარმოები",
+            "row": 9,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-6-down",
+            "word": "ორკესტრი",
+            "clue": "მუსიკოსთა დიდი კოლექტივი",
+            "row": 5,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "5-8-down",
+            "word": "სალამური",
+            "clue": "ქართული ჩასაბერი საკრავი",
+            "row": 5,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "6-10-down",
+            "word": "მელოდია",
+            "clue": "ჰარმონიული ბგერათა წყობა",
+            "row": 6,
+            "col": 10,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "3-12-down",
+            "word": "ჩონგური",
+            "clue": "ქართული ოთხსიმიანი საკრავი",
+            "row": 3,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "5-0-across",
+            "word": "პიანინო",
+            "clue": "კლავიშებიანი საკრავი",
+            "row": 5,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "4-10-across",
+            "word": "ვიოლინო",
+            "clue": "ხემიანი სიმებიანი საკრავი",
+            "row": 4,
+            "col": 10,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "12-0-across",
+            "word": "ფანდური",
+            "clue": "ქართული სამსიმიანი საკრავი",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "6-12-across",
+            "word": "გიტარა",
+            "clue": "პოპულარული სიმებიანი საკრავი",
+            "row": 6,
+            "col": 12,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "0-1-down",
+            "word": "ბალეტი",
+            "clue": "კლასიკური ცეკვის ხელოვნება",
+            "row": 0,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "8-1-down",
+            "word": "ოპერა",
+            "clue": "მუსიკალურ-დრამატული ჟანრი",
+            "row": 8,
+            "col": 1,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "2-4-down",
+            "word": "დოლი",
+            "clue": "ქართული დასარტყამი საკრავი",
+            "row": 2,
+            "col": 4,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "georgia",
+    "name": "🏔️ საქართველო და ტრადიციები",
+    "description": "კუთხეები და ისტორია",
+    "levels": [
+      {
+        "id": "georgia-1",
+        "levelNumber": 1,
+        "rows": 13,
+        "cols": 16,
+        "words": [
+          {
+            "id": "6-5-across",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 6,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-6-down",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 4,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "6-8-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 6,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-11-down",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "10-0-across",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 10,
+            "col": 0,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "12-3-across",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 12,
+            "col": 3,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "0-10-across",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 0,
+            "col": 10,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "11-8-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 11,
+            "col": 8,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "2-10-across",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 2,
+            "col": 10,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "4-8-across",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 4,
+            "col": 8,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "5-11-down",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 5,
+            "col": 11,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "7-0-down",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 7,
+            "col": 0,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "georgia-2",
+        "levelNumber": 2,
+        "rows": 15,
+        "cols": 14,
+        "words": [
+          {
+            "id": "6-3-across",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 6,
+            "col": 3,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "6-5-down",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 6,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-7-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 2,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-9-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "10-5-across",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 10,
+            "col": 5,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "12-0-across",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "1-5-down",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 1,
+            "col": 5,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "8-0-across",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "10-0-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 10,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "9-8-down",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 9,
+            "col": 8,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "2-9-across",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 2,
+            "col": 9,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "2-2-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 2,
+            "col": 2,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "georgia-3",
+        "levelNumber": 3,
+        "rows": 13,
+        "cols": 15,
+        "words": [
+          {
+            "id": "6-4-across",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 6,
+            "col": 4,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "6-6-down",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 6,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-10-down",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 0,
+            "col": 10,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "12-0-across",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 4
+          },
+          {
+            "id": "2-8-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 2,
+            "col": 8,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "1-6-down",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 1,
+            "col": 6,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "8-1-across",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 8,
+            "col": 1,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "10-1-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 10,
+            "col": 1,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "1-9-across",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 1,
+            "col": 9,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "0-12-down",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 0,
+            "col": 12,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "5-10-down",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 5,
+            "col": 10,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "2-3-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 2,
+            "col": 3,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "georgia-4",
+        "levelNumber": 4,
+        "rows": 12,
+        "cols": 17,
+        "words": [
+          {
+            "id": "2-6-across",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 2,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "1-6-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 1,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-8-down",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 0,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-11-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "7-0-across",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "2-1-across",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 2,
+            "col": 1,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "5-11-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 5,
+            "col": 11,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "5-14-down",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 5,
+            "col": 14,
+            "direction": "down",
+            "number": 8
+          },
+          {
+            "id": "6-0-down",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 6,
+            "col": 0,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "2-11-across",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 2,
+            "col": 11,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "4-2-down",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 4,
+            "col": 2,
+            "direction": "down",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": "georgia-5",
+        "levelNumber": 5,
+        "rows": 13,
+        "cols": 14,
+        "words": [
+          {
+            "id": "6-5-across",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 6,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "6-5-down",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 6,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "4-7-down",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 4,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-9-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 5,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "0-11-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "10-2-across",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 10,
+            "col": 2,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "1-5-down",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 1,
+            "col": 5,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "6-0-across",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 6,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "12-0-across",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "8-0-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "11-8-across",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 11,
+            "col": 8,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "1-10-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 1,
+            "col": 10,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "georgia-6",
+        "levelNumber": 6,
+        "rows": 17,
+        "cols": 10,
+        "words": [
+          {
+            "id": "6-3-across",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 6,
+            "col": 3,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "6-5-down",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 6,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-7-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 2,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-9-down",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 0,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "11-3-across",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 11,
+            "col": 3,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "1-5-down",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 1,
+            "col": 5,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "8-0-across",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "11-8-down",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 11,
+            "col": 8,
+            "direction": "down",
+            "number": 8
+          },
+          {
+            "id": "8-0-down",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 8,
+            "col": 0,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "11-5-down",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 11,
+            "col": 5,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "0-6-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 0,
+            "col": 6,
+            "direction": "across",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": "georgia-7",
+        "levelNumber": 7,
+        "rows": 13,
+        "cols": 17,
+        "words": [
+          {
+            "id": "6-5-across",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 6,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "0-11-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "4-5-down",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 4,
+            "col": 5,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "6-7-down",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 6,
+            "col": 7,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "5-9-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 5,
+            "col": 9,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "10-0-across",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 10,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "1-7-down",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 1,
+            "col": 7,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "6-0-across",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 6,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "12-2-across",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 12,
+            "col": 2,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "5-11-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 5,
+            "col": 11,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "1-9-across",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 1,
+            "col": 9,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "2-4-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 2,
+            "col": 4,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "georgia-8",
+        "levelNumber": 8,
+        "rows": 13,
+        "cols": 14,
+        "words": [
+          {
+            "id": "6-5-across",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 6,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-5-down",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 4,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-11-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "6-7-down",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 6,
+            "col": 7,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "5-9-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 5,
+            "col": 9,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "1-7-down",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 1,
+            "col": 7,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "10-0-across",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 10,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "6-0-across",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 6,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "8-2-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 8,
+            "col": 2,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "12-2-across",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 12,
+            "col": 2,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "1-9-across",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 1,
+            "col": 9,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "4-10-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 4,
+            "col": 10,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "georgia-9",
+        "levelNumber": 9,
+        "rows": 13,
+        "cols": 15,
+        "words": [
+          {
+            "id": "6-5-across",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 6,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "6-5-down",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 6,
+            "col": 5,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "5-7-down",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 5,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "4-9-down",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 4,
+            "col": 9,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "0-11-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "12-0-across",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "1-5-down",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 1,
+            "col": 5,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "8-9-across",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 8,
+            "col": 9,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "6-0-across",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 6,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "8-0-across",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 8,
+            "col": 0,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "1-9-across",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 1,
+            "col": 9,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "3-3-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 3,
+            "col": 3,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "georgia-10",
+        "levelNumber": 10,
+        "rows": 17,
+        "cols": 17,
+        "words": [
+          {
+            "id": "6-5-across",
+            "word": "ყაზბეგი",
+            "clue": "მყინვარწვერის მთის ძირას დაბა",
+            "row": 6,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "6-6-down",
+            "word": "ალაზანი",
+            "clue": "კახეთის მთავარი მდინარე",
+            "row": 6,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "6-8-down",
+            "word": "ბორჯომი",
+            "clue": "მინერალური წყლებით განთქმული კურორტი",
+            "row": 6,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "0-11-down",
+            "word": "სვანეთი",
+            "clue": "კოშკების მხარე",
+            "row": 0,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "12-0-across",
+            "word": "ანანური",
+            "clue": "ციხესიმაგრე არაგვის პირას",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "1-6-down",
+            "word": "თამადა",
+            "clue": "ქართული სუფრის ხელმძღვანელი",
+            "row": 1,
+            "col": 6,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "4-8-across",
+            "word": "თუშეთი",
+            "clue": "ულამაზესი მთიანი კუთხე",
+            "row": 4,
+            "col": 8,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "11-1-down",
+            "word": "ენგური",
+            "clue": "მდინარე სამეგრელოში",
+            "row": 11,
+            "col": 1,
+            "direction": "down",
+            "number": 8
+          },
+          {
+            "id": "8-1-across",
+            "word": "მცხეთა",
+            "clue": "საქართველოს ძველი დედაქალაქი",
+            "row": 8,
+            "col": 1,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "1-11-across",
+            "word": "ვარძია",
+            "clue": "კლდეში ნაკვეთი ქალაქი",
+            "row": 1,
+            "col": 11,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "8-8-across",
+            "word": "რიონი",
+            "clue": "დასავლეთ საქართველოს მთავარი მდინარე",
+            "row": 8,
+            "col": 8,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "10-3-across",
+            "word": "ჩოხა",
+            "clue": "ქართული ეროვნული სამოსი",
+            "row": 10,
+            "col": 3,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tech",
+    "name": "💻 ტექნოლოგიები და მომავალი",
+    "description": "ციფრული სამყარო",
+    "levels": [
+      {
+        "id": "tech-1",
+        "levelNumber": 1,
+        "rows": 21,
+        "cols": 14,
+        "words": [
+          {
+            "id": "14-5-across",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 14,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "7-6-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 7,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "10-8-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 10,
+            "col": 8,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "12-11-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 12,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "13-13-down",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 13,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-4-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 7,
+            "col": 4,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "0-6-down",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 0,
+            "col": 6,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "10-5-across",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 10,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "12-0-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "18-2-across",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 18,
+            "col": 2,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "20-6-across",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 20,
+            "col": 6,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "3-11-down",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 3,
+            "col": 11,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-2",
+        "levelNumber": 2,
+        "rows": 16,
+        "cols": 16,
+        "words": [
+          {
+            "id": "7-7-across",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 7,
+            "col": 7,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-10-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 5,
+            "col": 10,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "5-7-down",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 5,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "7-12-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 7,
+            "col": 12,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "0-12-down",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 0,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "7-14-down",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 7,
+            "col": 14,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "0-15-down",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 0,
+            "col": 15,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "7-0-across",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "13-1-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 13,
+            "col": 1,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "15-6-across",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 15,
+            "col": 6,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "9-3-across",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 9,
+            "col": 3,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "1-8-across",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 1,
+            "col": 8,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-3",
+        "levelNumber": 3,
+        "rows": 15,
+        "cols": 20,
+        "words": [
+          {
+            "id": "10-7-across",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 10,
+            "col": 7,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-7-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 5,
+            "col": 7,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "6-10-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 6,
+            "col": 10,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "3-12-down",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 3,
+            "col": 12,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "6-14-down",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 6,
+            "col": 14,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "10-0-across",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 10,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "5-2-across",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 5,
+            "col": 2,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "13-0-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 13,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "3-9-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 3,
+            "col": 9,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "0-3-down",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 0,
+            "col": 3,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "12-14-across",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 12,
+            "col": 14,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "14-8-across",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 14,
+            "col": 8,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-4",
+        "levelNumber": 4,
+        "rows": 15,
+        "cols": 14,
+        "words": [
+          {
+            "id": "7-5-across",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 7,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "3-8-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 3,
+            "col": 8,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "0-6-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 0,
+            "col": 6,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-11-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 5,
+            "col": 11,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "6-13-down",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 6,
+            "col": 13,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "11-1-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 11,
+            "col": 1,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "0-1-across",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 0,
+            "col": 1,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "3-5-across",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 3,
+            "col": 5,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "5-0-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 5,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "13-5-across",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 13,
+            "col": 5,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "9-1-down",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 9,
+            "col": 1,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "10-3-down",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 10,
+            "col": 3,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-5",
+        "levelNumber": 5,
+        "rows": 17,
+        "cols": 21,
+        "words": [
+          {
+            "id": "8-7-across",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 8,
+            "col": 7,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "4-10-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 4,
+            "col": 10,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "3-7-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 3,
+            "col": 7,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-13-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 5,
+            "col": 13,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "5-15-down",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 5,
+            "col": 15,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "4-1-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 4,
+            "col": 1,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "11-0-across",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 11,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "0-2-down",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 0,
+            "col": 2,
+            "direction": "down",
+            "number": 8
+          },
+          {
+            "id": "1-0-across",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 1,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "10-1-down",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 10,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "11-15-across",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 11,
+            "col": 15,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "9-5-down",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 9,
+            "col": 5,
+            "direction": "down",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-6",
+        "levelNumber": 6,
+        "rows": 16,
+        "cols": 19,
+        "words": [
+          {
+            "id": "7-7-across",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 7,
+            "col": 7,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-7-down",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 5,
+            "col": 7,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "5-10-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 5,
+            "col": 10,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "7-12-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 7,
+            "col": 12,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "0-12-down",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 0,
+            "col": 12,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "0-15-down",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 0,
+            "col": 15,
+            "direction": "down",
+            "number": 6
+          },
+          {
+            "id": "7-0-across",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 7,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "12-1-across",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 12,
+            "col": 1,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "15-6-across",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 15,
+            "col": 6,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "3-6-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 3,
+            "col": 6,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "9-3-across",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 9,
+            "col": 3,
+            "direction": "across",
+            "number": 11
+          },
+          {
+            "id": "2-14-across",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 2,
+            "col": 14,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-7",
+        "levelNumber": 7,
+        "rows": 18,
+        "cols": 16,
+        "words": [
+          {
+            "id": "9-5-across",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 9,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-6-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 5,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "9-10-down",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 9,
+            "col": 10,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "5-12-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 5,
+            "col": 12,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "5-1-across",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 5,
+            "col": 1,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "15-8-across",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 15,
+            "col": 8,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "7-2-across",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 7,
+            "col": 2,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "11-1-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 11,
+            "col": 1,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "13-0-across",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 13,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "17-9-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 17,
+            "col": 9,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "0-2-down",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 0,
+            "col": 2,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "5-11-across",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 5,
+            "col": 11,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-8",
+        "levelNumber": 8,
+        "rows": 17,
+        "cols": 20,
+        "words": [
+          {
+            "id": "10-6-across",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 10,
+            "col": 6,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-6-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 5,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "6-9-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 6,
+            "col": 9,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "7-12-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 7,
+            "col": 12,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "9-14-down",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 9,
+            "col": 14,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "6-0-across",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 6,
+            "col": 0,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "12-0-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 12,
+            "col": 0,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "16-13-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 16,
+            "col": 13,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "0-3-down",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 0,
+            "col": 3,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "5-1-down",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 5,
+            "col": 1,
+            "direction": "down",
+            "number": 10
+          },
+          {
+            "id": "7-11-across",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 7,
+            "col": 11,
+            "direction": "across",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": "tech-9",
+        "levelNumber": 9,
+        "rows": 15,
+        "cols": 18,
+        "words": [
+          {
+            "id": "9-5-across",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 9,
+            "col": 5,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "5-6-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 5,
+            "col": 6,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "6-11-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 6,
+            "col": 11,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "1-13-down",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 1,
+            "col": 13,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "5-1-across",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 5,
+            "col": 1,
+            "direction": "across",
+            "number": 5
+          },
+          {
+            "id": "11-1-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 11,
+            "col": 1,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "7-2-across",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 7,
+            "col": 2,
+            "direction": "across",
+            "number": 7
+          },
+          {
+            "id": "2-7-across",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 2,
+            "col": 7,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "13-0-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 13,
+            "col": 0,
+            "direction": "across",
+            "number": 9
+          },
+          {
+            "id": "4-11-across",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 4,
+            "col": 11,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "0-2-down",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 0,
+            "col": 2,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "14-9-across",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 14,
+            "col": 9,
+            "direction": "across",
+            "number": 12
+          }
+        ]
+      },
+      {
+        "id": "tech-10",
+        "levelNumber": 10,
+        "rows": 14,
+        "cols": 25,
+        "words": [
+          {
+            "id": "7-11-across",
+            "word": "სმარტფონი",
+            "clue": "ჭკვიანი მობილური ტელეფონი",
+            "row": 7,
+            "col": 11,
+            "direction": "across",
+            "number": 1
+          },
+          {
+            "id": "3-14-down",
+            "word": "ინტერნეტი",
+            "clue": "გლობალური კომპიუტერული ქსელი",
+            "row": 3,
+            "col": 14,
+            "direction": "down",
+            "number": 2
+          },
+          {
+            "id": "2-11-down",
+            "word": "პროცესორი",
+            "clue": "კომპიუტერის მთავარი ტვინი",
+            "row": 2,
+            "col": 11,
+            "direction": "down",
+            "number": 3
+          },
+          {
+            "id": "4-17-down",
+            "word": "ალგორითმი",
+            "clue": "მოქმედებათა ზუსტი თანმიმდევრობა",
+            "row": 4,
+            "col": 17,
+            "direction": "down",
+            "number": 4
+          },
+          {
+            "id": "6-19-down",
+            "word": "ბიტკოინი",
+            "clue": "ციფრული კრიპტოვალუტა",
+            "row": 6,
+            "col": 19,
+            "direction": "down",
+            "number": 5
+          },
+          {
+            "id": "3-5-across",
+            "word": "ბრაუზერი",
+            "clue": "ინტერნეტში სანავიგაციო პროგრამა",
+            "row": 3,
+            "col": 5,
+            "direction": "across",
+            "number": 6
+          },
+          {
+            "id": "2-6-down",
+            "word": "პროგრამა",
+            "clue": "კომპიუტერული კოდის ინსტრუქცია",
+            "row": 2,
+            "col": 6,
+            "direction": "down",
+            "number": 7
+          },
+          {
+            "id": "6-0-across",
+            "word": "მონიტორი",
+            "clue": "კომპიუტერის ეკრანი",
+            "row": 6,
+            "col": 0,
+            "direction": "across",
+            "number": 8
+          },
+          {
+            "id": "0-3-down",
+            "word": "სერვერი",
+            "clue": "მძლავრი ქსელური კომპიუტერი",
+            "row": 0,
+            "col": 3,
+            "direction": "down",
+            "number": 9
+          },
+          {
+            "id": "13-18-across",
+            "word": "პიქსელი",
+            "clue": "გამოსახულების უმცირესი წერტილი",
+            "row": 13,
+            "col": 18,
+            "direction": "across",
+            "number": 10
+          },
+          {
+            "id": "5-1-down",
+            "word": "რობოტი",
+            "clue": "ავტომატური მოწყობილობა",
+            "row": 5,
+            "col": 1,
+            "direction": "down",
+            "number": 11
+          },
+          {
+            "id": "10-7-across",
+            "word": "საიტი",
+            "clue": "ვებ-გვერდების ერთობლიობა",
+            "row": 10,
+            "col": 7,
+            "direction": "across",
+            "number": 12
           }
         ]
       }
