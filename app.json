@@ -15,7 +15,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.sakandelidze.crossword",
-      "buildNumber": "20",
+      "buildNumber": "21",
       "icon": "./assets/images/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
