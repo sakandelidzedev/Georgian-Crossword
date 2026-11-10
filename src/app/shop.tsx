@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useAppStore } from '../store/useAppStore';
 import { Themes, ThemeId } from '../theme';
-import { getCoins, setCoins as updateCoinsStorage, getStreakFreezes, setStreakFreezes } from '../utils/storage';
+import { getCoins, setCoins as updateCoinsStorage, getStreakFreezes, setStreakFreezes, getSkipPasses, setSkipPasses } from '../utils/storage';
 import * as Haptics from 'expo-haptics';
 import { showAlert, showConfirm } from '../utils/alert';
 
@@ -14,10 +14,12 @@ export default function ShopScreen() {
   const { currentTheme, unlockedThemes, setTheme, unlockTheme } = useAppStore();
   const [coins, setCoins] = useState(0);
   const [streakFreezes, setStreakFreezesCount] = useState(0);
+  const [skipPasses, setSkipPassesCount] = useState(0);
 
   useEffect(() => {
     getCoins().then(c => setCoins(c));
     getStreakFreezes().then(f => setStreakFreezesCount(f));
+    getSkipPasses().then(s => setSkipPassesCount(s));
   }, []);
 
   const handleBuyStreakFreeze = async () => {
@@ -46,6 +48,34 @@ export default function ShopScreen() {
     showConfirm(
       "სერიის დამცავი",
       "გსურთ შეიძინოთ სერიის დამცავი 100 მონეტად? ის გადაარჩენს თქვენს სერიას, თუ თამაშს 1 დღე გამოტოვებთ.",
+      buy,
+      "ყიდვა",
+      "არა"
+    );
+  };
+
+  const handleBuySkipPass = async () => {
+    const SKIP_PRICE = 30;
+    if (coins < SKIP_PRICE) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      showAlert("არასაკმარისი მონეტა", `გამოტოვების ბილეთისთვის გჭირდებათ ${SKIP_PRICE} მონეტა.`);
+      return;
+    }
+
+    const buy = async () => {
+      const newCoins = coins - SKIP_PRICE;
+      const newCount = skipPasses + 1;
+      setCoins(newCoins);
+      setSkipPassesCount(newCount);
+      await updateCoinsStorage(newCoins);
+      await setSkipPasses(newCount);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      showAlert("წარმატება", "დონის გამოტოვების ბილეთი წარმატებით შეიძინეთ ⏩");
+    };
+
+    showConfirm(
+      "გამოტოვების ბილეთი",
+      "გსურთ შეიძინოთ დონის გამოტოვების ბილეთი 30 მონეტად? ის დაგეხმარებათ გადალახოთ ნებისმიერი რთული დონე.",
       buy,
       "ყიდვა",
       "არა"
@@ -119,6 +149,23 @@ export default function ShopScreen() {
             disabled={streakFreezes >= 2}
           >
             <Text style={styles.buyBtnText}>{streakFreezes >= 2 ? 'სავსეა' : '100 💰'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.itemCard, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.itemIconBox}>
+            <Text style={{ fontSize: 30 }}>⏩</Text>
+          </View>
+          <View style={styles.itemInfo}>
+            <Text style={[styles.itemName, { color: activeColors.text }]}>დონის გამოტოვება (Skip Pass)</Text>
+            <Text style={styles.itemDesc}>გეხმარებათ გადალახოთ ნებისმიერი რთული დონე და გახსნათ შემდეგი!</Text>
+            <Text style={[styles.itemStock, { color: activeColors.primary }]}>მარაგში გაქვთ: {skipPasses}</Text>
+          </View>
+          <TouchableOpacity 
+            style={[styles.buyBtn, { backgroundColor: '#228BE6' }]}
+            onPress={handleBuySkipPass}
+          >
+            <Text style={styles.buyBtnText}>30 💰</Text>
           </TouchableOpacity>
         </View>
 

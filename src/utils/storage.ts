@@ -457,3 +457,96 @@ export const saveAnagramResult = async (score: number, solvedInGame: number): Pr
     return { highScore: score, totalSolved: solvedInGame, isNewRecord: false };
   }
 };
+
+// Word of the Day (WOTD)
+const WOTD_CLAIMED_DATE_KEY = '@crossword_wotd_claimed_date_v1';
+
+export const isWordOfTheDayClaimed = async (dateStr: string): Promise<boolean> => {
+  try {
+    const val = await AsyncStorage.getItem(WOTD_CLAIMED_DATE_KEY);
+    return val === dateStr;
+  } catch (e) {
+    return false;
+  }
+};
+
+export const claimWordOfTheDayBonus = async (dateStr: string): Promise<number> => {
+  try {
+    const currentCoins = await getCoins();
+    const reward = 5;
+    await setCoins(currentCoins + reward);
+    await AsyncStorage.setItem(WOTD_CLAIMED_DATE_KEY, dateStr);
+    return reward;
+  } catch (e) {
+    return 0;
+  }
+};
+
+// Word Search Mode Progress
+const WORD_SEARCH_COMPLETED_KEY = '@crossword_word_search_completed_v1';
+
+export const getWordSearchCompletedThemes = async (): Promise<string[]> => {
+  try {
+    const val = await AsyncStorage.getItem(WORD_SEARCH_COMPLETED_KEY);
+    return val ? JSON.parse(val) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+export const markWordSearchThemeCompleted = async (themeId: string): Promise<void> => {
+  try {
+    const list = await getWordSearchCompletedThemes();
+    if (!list.includes(themeId)) {
+      list.push(themeId);
+      await AsyncStorage.setItem(WORD_SEARCH_COMPLETED_KEY, JSON.stringify(list));
+    }
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+// Proverbs Mode Progress
+const PROVERBS_COMPLETED_KEY = '@crossword_proverbs_completed_v1';
+
+export const getProverbsCompleted = async (): Promise<string[]> => {
+  try {
+    const val = await AsyncStorage.getItem(PROVERBS_COMPLETED_KEY);
+    return val ? JSON.parse(val) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+export const markProverbCompleted = async (proverbId: string): Promise<void> => {
+  try {
+    const list = await getProverbsCompleted();
+    if (!list.includes(proverbId)) {
+      list.push(proverbId);
+      await AsyncStorage.setItem(PROVERBS_COMPLETED_KEY, JSON.stringify(list));
+    }
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+// Skip Passes Booster
+const SKIP_PASSES_KEY = '@crossword_skip_passes_v1';
+
+export const getSkipPasses = async (): Promise<number> => {
+  try {
+    const val = await AsyncStorage.getItem(SKIP_PASSES_KEY);
+    return val ? parseInt(val, 10) : 0;
+  } catch (e) {
+    return 0;
+  }
+};
+
+export const setSkipPasses = async (count: number): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(SKIP_PASSES_KEY, Math.max(0, count).toString());
+  } catch (e) {
+    console.error(e);
+  }
+};
+

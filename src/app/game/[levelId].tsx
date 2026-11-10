@@ -17,6 +17,7 @@ import FactModal from '../../components/FactModal';
 import { DICTIONARY } from '../../data/dictionary';
 import { updateQuestProgress } from '../../utils/quests';
 import { showAlert } from '../../utils/alert';
+import ShareCardModal from '../../components/ShareCardModal';
 
 const GEORGIAN_CHARS = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ';
 const GEORGIAN_LETTERS_SET = new Set(GEORGIAN_CHARS.split(''));
@@ -80,6 +81,9 @@ export default function GameScreen() {
   }, [level]);
   
   const [coins, setCoins] = useState<number>(0);
+  const [combo, setCombo] = useState<number>(0);
+  const [comboText, setComboText] = useState<string | null>(null);
+  const [showShareModal, setShowShareModal] = useState<boolean>(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const loadedLevelIdRef = useRef<string | null>(null);
 
@@ -428,10 +432,27 @@ export default function GameScreen() {
           errorCountRef.current++;
           setErrorCells(newErrorCells);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+          setCombo(0);
         } else {
           playCorrectWord();
           updateStats({ wordsGuessed: 1 });
           updateQuestProgress('words', 1);
+          setCombo(prev => {
+            const next = prev + 1;
+            if (next >= 2) {
+              const titles = ['🔥 x2 შესანიშნავია!', '⚡ x3 ბრწყინვალეა!', '💥 x4 ცეცხლი ხარ!', '🌟 x5 ლეგენდა!'];
+              const msg = titles[Math.min(next - 2, titles.length - 1)] + ` (+${next} 💰)`;
+              setComboText(msg);
+              setTimeout(() => setComboText(null), 2200);
+
+              getCoins().then(async c => {
+                const updated = c + next;
+                setCoins(updated);
+                await updateCoinsStorage(updated);
+              });
+            }
+            return next;
+          });
         }
 
         const nextWord = level.words.find(w => {
@@ -643,6 +664,51 @@ export default function GameScreen() {
 
     setSelectedCell({ row: targetRow, col: targetCol });
     handleKeyPress(targetLetter);
+  };
+
+  const useMagnifier = async () => {
+    if (!selectedCell || !activeWord || isWon) return;
+    if (completedWords.has(activeWord.id)) return;
+
+    if (coins < 5) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      showAlert("არასაკმარისი მონეტა", "ლუპისთვის გჭირდებათ 5 მონეტა.");
+      return;
+    }
+
+    const firstChar = activeWord.word[0];
+    const lastChar = activeWord.word[activeWord.word.length - 1];
+
+    let rFirst = activeWord.row;
+    let cFirst = activeWord.col;
+    let rLast = activeWord.row;
+    let cLast = activeWord.col;
+
+    if (activeWord.direction === 'across') {
+      cLast = activeWord.col + activeWord.word.length - 1;
+    } else {
+      rLast = activeWord.row + activeWord.word.length - 1;
+    }
+
+    const kFirst = `${rFirst}-${cFirst}`;
+    const kLast = `${rLast}-${cLast}`;
+
+    if (userInputs[kFirst] === firstChar && userInputs[kLast] === lastChar) {
+      showAlert("ყურადღება", "ამ სიტყვის პირველი და ბოლო ასო უკვე გამოცნობილია!");
+      return;
+    }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const newCoins = coins - 5;
+    setCoins(newCoins);
+    await updateCoinsStorage(newCoins);
+
+    const newInputs = { ...userInputs };
+    newInputs[kFirst] = firstChar;
+    newInputs[kLast] = lastChar;
+    setUserInputs(newInputs);
+    playCorrectWord();
+    checkWinCondition(newInputs);
   };
 
   const useBomb = async () => {
@@ -886,6 +952,9 @@ export default function GameScreen() {
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#E7F5FF', borderColor: '#339AF0' }]} onPress={useHint}>
           <Text style={[styles.actionBtnText, { color: '#1864AB' }]}>💡 ასო (10)</Text>
         </TouchableOpacity>
+        <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FFF4E6', borderColor: '#FF922B' }]} onPress={useMagnifier}>
+          <Text style={[styles.actionBtnText, { color: '#D9480F' }]}>🔍 ლუპა (5)</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FFF5F5', borderColor: '#FF8787' }]} onPress={useBomb}>
           <Text style={[styles.actionBtnText, { color: '#E03131' }]}>💣 ბომბი (15)</Text>
         </TouchableOpacity>
@@ -898,6 +967,12 @@ export default function GameScreen() {
           </TouchableOpacity>
         )}
       </View>
+
+      {comboText && (
+        <View style={styles.comboBanner}>
+          <Text style={styles.comboBannerText}>{comboText}</Text>
+        </View>
+      )}
 
       <View style={styles.gridContainer}>
         {/* ZOOM CONTROLS */}
@@ -1021,12 +1096,24 @@ export default function GameScreen() {
             </View>
             <TouchableOpacity 
               style={[styles.modalBtnPrimary, { backgroundColor: '#4263EB', marginTop: 10, width: '100%', flex: 0 }]} 
-              onPress={() => Share.share({ message: `მე ამოვხსენი ქართული კროსვორდის დონე ${level.levelNumber} ${formatTime(timeSeconds)} დროში! გადმოწერე და შეამოწმე შენი ცოდნაც!` })}
+              onPress={() => {
+                setShowWinModal(false);
+                setShowShareModal(true);
+              }}
             >
-              <Text style={[styles.modalBtnPrimaryText, { color: '#FFFFFF' }]}>გაზიარება ↗</Text>
+              <Text style={[styles.modalBtnPrimaryText, { color: '#FFFFFF' }]}>📤 გაზიარება</Text>
             </TouchableOpacity>
           </View>
-        </View>      </Modal>
+        </View>
+      </Modal>
+
+      <ShareCardModal
+        visible={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        gameType="crossword"
+        title={`კროსვორდი #${level.levelNumber}`}
+        statsText={`დრო: ${formatTime(timeSeconds)} | ვარსკვლავები: ${winData.stars} ⭐`}
+      />
 
       {isWon && (
         <ConfettiCannon
@@ -1327,5 +1414,25 @@ const styles = StyleSheet.create({
   zoomBtnText: {
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  comboBanner: {
+    backgroundColor: '#FFF4E6',
+    borderWidth: 1.5,
+    borderColor: '#FD7E14',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    alignSelf: 'center',
+    marginVertical: 4,
+    shadowColor: '#FD7E14',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  comboBannerText: {
+    color: '#D9480F',
+    fontSize: 14,
+    fontWeight: '900',
   },
 });

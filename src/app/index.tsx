@@ -17,6 +17,8 @@ import { Themes } from '../theme';
 import { getCurrentLeague } from '../utils/ranks';
 import DailyArchiveModal from '../components/DailyArchiveModal';
 import { showAlert } from '../utils/alert';
+import WordOfTheDayModal from '../components/WordOfTheDayModal';
+import { getWordOfTheDay } from '../data/wordOfTheDay';
 
 export default function LevelSelection() {
   const router = useRouter();
@@ -29,6 +31,8 @@ export default function LevelSelection() {
   const [streak, setStreak] = useState<number>(1);
   const [wordleCompleted, setWordleCompleted] = useState<boolean>(false);
   const [showArchiveModal, setShowArchiveModal] = useState<boolean>(false);
+  const [showWotdModal, setShowWotdModal] = useState<boolean>(false);
+  const todayWotd = React.useMemo(() => getWordOfTheDay(), []);
 
   const totalStars = React.useMemo(() => {
     return Object.values(levelStars).reduce((sum, val) => sum + val, 0);
@@ -221,6 +225,27 @@ export default function LevelSelection() {
 
       <ScrollView contentContainerStyle={styles.listContainer} showsVerticalScrollIndicator={false}>
         
+        {/* WORD OF THE DAY BANNER */}
+        <TouchableOpacity 
+          style={[styles.wotdCard, { backgroundColor: activeColors.headerBackground, borderColor: '#FAB005' }]}
+          onPress={() => setShowWotdModal(true)}
+          activeOpacity={0.8}
+        >
+          <View style={styles.wotdLeft}>
+            <Text style={styles.wotdIcon}>📖</Text>
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={styles.wotdBadge}>დღის სიტყვა</Text>
+                <Text style={[styles.wotdWord, { color: activeColors.primary }]}>„{todayWotd.word}“</Text>
+              </View>
+              <Text style={styles.wotdSub} numberOfLines={1}>{todayWotd.meaning}</Text>
+            </View>
+          </View>
+          <View style={styles.wotdGiftBtn}>
+            <Text style={styles.wotdGiftText}>+5 💰</Text>
+          </View>
+        </TouchableOpacity>
+
         <View style={[styles.dailyCard, { backgroundColor: activeColors.primary, borderColor: activeColors.cellBorder }]}>
           <View style={styles.dailyInfo}>
             <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⭐ დღის კროსვორდი</Text>
@@ -257,6 +282,38 @@ export default function LevelSelection() {
             <Text style={styles.dailyBtnText}>
               {wordleCompleted ? 'ნახვა' : 'თამაში'}
             </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.dailyCard, { backgroundColor: '#0CA678', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🔍 სიტყვების ძიება</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              იპოვე ქართული სიტყვები ასოების ბადეში (+25 💰)
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.dailyBtn}
+            onPress={() => router.push('/wordsearch')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.dailyBtnText}>თამაში</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.dailyCard, { backgroundColor: '#7048E8', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>📜 ქართული ანდაზები</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              ააწყვე ხალხური სიბრძნის ფრაზები (+15 💰)
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.dailyBtn}
+            onPress={() => router.push('/proverbs')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.dailyBtnText}>თამაში</Text>
           </TouchableOpacity>
         </View>
 
@@ -350,6 +407,14 @@ export default function LevelSelection() {
         }}
         onSelectDailyWordle={(dateStr) => {
           router.push(`/wordle?date=${dateStr}`);
+        }}
+      />
+
+      <WordOfTheDayModal
+        visible={showWotdModal}
+        onClose={() => setShowWotdModal(false)}
+        onCoinsUpdated={(reward) => {
+          setCoins(c => c + reward);
         }}
       />
     </SafeAreaView>
@@ -657,5 +722,60 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginLeft: 8,
+  },
+  wotdCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    marginBottom: 12,
+    shadowColor: '#FAB005',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  wotdLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 10,
+  },
+  wotdIcon: {
+    fontSize: 26,
+    marginRight: 12,
+  },
+  wotdBadge: {
+    fontSize: 11,
+    fontWeight: '900',
+    color: '#D9480F',
+    backgroundColor: '#FFF4E6',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  wotdWord: {
+    fontSize: 15,
+    fontWeight: '900',
+  },
+  wotdSub: {
+    fontSize: 12,
+    color: '#868E96',
+    marginTop: 4,
+  },
+  wotdGiftBtn: {
+    backgroundColor: '#FFF9DB',
+    borderWidth: 1,
+    borderColor: '#FAB005',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
+  },
+  wotdGiftText: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: '#E67700',
   },
 });

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getStats, getLevelStars, getWordleStats, getAnagramStats, getStreakData, getCoins, setCoins as updateCoinsStorage } from './storage';
+import { getStats, getLevelStars, getWordleStats, getAnagramStats, getStreakData, getCoins, setCoins as updateCoinsStorage, getWordSearchCompletedThemes, getProverbsCompleted } from './storage';
 
 const CLAIMED_ACHIEVEMENTS_KEY = '@crossword_claimed_achievements_v1';
 
@@ -31,6 +31,8 @@ export interface AchievementConfig {
     streak: number;
     wordleWon: number;
     anagramBest: number;
+    wordSearchThemes: number;
+    proverbsWon: number;
   }) => number;
 }
 
@@ -179,6 +181,24 @@ export const ACHIEVEMENTS_CONFIG: AchievementConfig[] = [
     target: 150,
     getProgress: (d) => d.totalStars,
   },
+  {
+    id: 'ws_themes_3',
+    title: 'სიტყვების მაძიებელი',
+    description: 'დაასრულე სიტყვების ძიების 3 თემა',
+    icon: '🔍',
+    rewardCoins: 50,
+    target: 3,
+    getProgress: (d) => d.wordSearchThemes,
+  },
+  {
+    id: 'proverbs_5',
+    title: 'სიბრძნის მცოდნე',
+    description: 'ამოხსენი 5 ქართული ანდაზა',
+    icon: '📜',
+    rewardCoins: 50,
+    target: 5,
+    getProgress: (d) => d.proverbsWon,
+  },
 ];
 
 export const getClaimedAchievementIds = async (): Promise<string[]> => {
@@ -192,13 +212,15 @@ export const getClaimedAchievementIds = async (): Promise<string[]> => {
 
 export const getAchievements = async (): Promise<Achievement[]> => {
   try {
-    const [stats, starsMap, wordleStats, anagramStats, streakData, claimedIds] = await Promise.all([
+    const [stats, starsMap, wordleStats, anagramStats, streakData, claimedIds, wsThemes, proverbsCompleted] = await Promise.all([
       getStats(),
       getLevelStars(),
       getWordleStats(),
       getAnagramStats(),
       getStreakData(),
       getClaimedAchievementIds(),
+      getWordSearchCompletedThemes(),
+      getProverbsCompleted(),
     ]);
 
     const totalStars = Object.values(starsMap).reduce((sum, val) => sum + val, 0);
@@ -213,6 +235,8 @@ export const getAchievements = async (): Promise<Achievement[]> => {
       streak: Math.max(streakData.currentStreak || 1, streakData.bestStreak || 1),
       wordleWon: wordleStats.won || 0,
       anagramBest: anagramStats.highScore || 0,
+      wordSearchThemes: wsThemes.length,
+      proverbsWon: proverbsCompleted.length,
     };
 
     return ACHIEVEMENTS_CONFIG.map(cfg => {
