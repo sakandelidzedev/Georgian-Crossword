@@ -7,6 +7,7 @@ import { useAppStore } from '../store/useAppStore';
 import { Themes, ThemeId } from '../theme';
 import { getCoins, setCoins as updateCoinsStorage, getStreakFreezes, setStreakFreezes } from '../utils/storage';
 import * as Haptics from 'expo-haptics';
+import { showAlert, showConfirm } from '../utils/alert';
 
 export default function ShopScreen() {
   const router = useRouter();
@@ -22,12 +23,12 @@ export default function ShopScreen() {
   const handleBuyStreakFreeze = async () => {
     const FREEZE_PRICE = 100;
     if (streakFreezes >= 2) {
-      alert("თქვენ უკვე გაქვთ მაქსიმალური რაოდენობა (2 დამცავი)!");
+      showAlert("სერიის დამცავი", "თქვენ უკვე გაქვთ მაქსიმალური რაოდენობა (2 დამცავი)!");
       return;
     }
     if (coins < FREEZE_PRICE) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      alert(`სერიის დამცავის საყიდლად გჭირდებათ ${FREEZE_PRICE} მონეტა.`);
+      showAlert("არასაკმარისი მონეტა", `სერიის დამცავის საყიდლად გჭირდებათ ${FREEZE_PRICE} მონეტა.`);
       return;
     }
 
@@ -39,23 +40,16 @@ export default function ShopScreen() {
       await updateCoinsStorage(newCoins);
       await setStreakFreezes(newCount);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      alert("გილოცავთ! სერიის დამცავი წარმატებით შეიძინეთ 🛡️");
+      showAlert("წარმატება", "გილოცავთ! სერიის დამცავი წარმატებით შეიძინეთ 🛡️");
     };
 
-    if (Platform.OS === 'web') {
-      if (window.confirm(`გსურთ შეიძინოთ სერიის დამცავი 100 მონეტად?`)) {
-        buy();
-      }
-    } else {
-      Alert.alert(
-        "სერიის დამცავი",
-        "გსურთ შეიძინოთ სერიის დამცავი 100 მონეტად? ის გადაარჩენს თქვენს სერიას, თუ თამაშს 1 დღე გამოტოვებთ.",
-        [
-          { text: "არა", style: "cancel" },
-          { text: "ყიდვა", onPress: buy }
-        ]
-      );
-    }
+    showConfirm(
+      "სერიის დამცავი",
+      "გსურთ შეიძინოთ სერიის დამცავი 100 მონეტად? ის გადაარჩენს თქვენს სერიას, თუ თამაშს 1 დღე გამოტოვებთ.",
+      buy,
+      "ყიდვა",
+      "არა"
+    );
   };
 
   const handleThemePress = async (themeId: ThemeId) => {
@@ -76,30 +70,16 @@ export default function ShopScreen() {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         };
         
-        if (Platform.OS === 'web') {
-          if (window.confirm(`გსურთ იყიდოთ "${theme.name}" ${theme.price} მონეტად?`)) {
-            purchase();
-          }
-        } else {
-          Alert.alert(
-            "ყიდვა",
-            `გსურთ იყიდოთ "${theme.name}" ${theme.price} მონეტად?`,
-            [
-              { text: "არა", style: "cancel" },
-              { 
-                text: "ყიდვა", 
-                onPress: purchase
-              }
-            ]
-          );
-        }
+        showConfirm(
+          "ყიდვა",
+          `გსურთ იყიდოთ "${theme.name}" ${theme.price} მონეტად?`,
+          purchase,
+          "ყიდვა",
+          "არა"
+        );
       } else {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        if (Platform.OS === 'web') {
-          window.alert(`ამ თემის საყიდლად გჭირდებათ ${theme.price} მონეტა.`);
-        } else {
-          Alert.alert("არასაკმარისი მონეტა", `ამ თემის საყიდლად გჭირდებათ ${theme.price} მონეტა.`);
-        }
+        showAlert("არასაკმარისი მონეტა", `ამ თემის საყიდლად გჭირდებათ ${theme.price} მონეტა.`);
       }
     }
   };

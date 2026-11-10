@@ -9,6 +9,7 @@ import { getQuests, Quest, claimQuestReward, getSpins, addSpins } from '../utils
 import { getCoins, setCoins as updateCoinsStorage, getMysteryChestStatus, claimMysteryChest } from '../utils/storage';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
+import { showAlert } from '../utils/alert';
 
 const PRIZES = [50, 10, 100, 5, 200, 20, 500, 0];
 const SEGMENT_ANGLE = 360 / PRIZES.length;
@@ -67,7 +68,7 @@ export default function WheelScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     let msg = `🎉 თქვენ გახსენით საიდუმლო სკივრი!\nდაგერიცხათ +${res.coins} მონეტა 💰`;
     if (res.spins > 0) msg += ` და +${res.spins} ბილეთი 🎟️`;
-    Alert.alert("საიდუმლო სკივრი", msg);
+    showAlert("საიდუმლო სკივრი", msg);
     await loadData();
   };
 
@@ -88,7 +89,7 @@ export default function WheelScreen() {
 
   const spinWheel = async () => {
     if (spins <= 0) {
-      Alert.alert("ყურადღება", "ბორბლის დასატრიალებლად შეასრულეთ მისიები!");
+      showAlert("ყურადღება", "ბორბლის დასატრიალებლად შეასრულეთ მისიები!");
       return;
     }
     if (spinning) return;
@@ -125,7 +126,7 @@ export default function WheelScreen() {
         setCoins(currentCoins + prize);
       } else {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        Alert.alert("სამწუხაროდ", "ამჯერად ვერაფერი მოიგეთ. სცადეთ კიდევ!");
+        showAlert("სამწუხაროდ", "ამჯერად ვერაფერი მოიგეთ. სცადეთ კიდევ!");
       }
       
       // Reset spin value keeping the same visual angle

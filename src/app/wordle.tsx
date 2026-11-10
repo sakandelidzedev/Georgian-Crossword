@@ -11,6 +11,7 @@ import { getDailyWordleWord } from '../data/wordleWords';
 import { DICTIONARY } from '../data/dictionary';
 import { getWordleState, saveWordleState, getWordleStats, updateWordleStats, WordleStats, getCoins, setCoins as updateCoinsStorage, updateStats } from '../utils/storage';
 import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
+import { showAlert } from '../utils/alert';
 
 const WORD_LENGTH = 5;
 const MAX_ATTEMPTS = 6;
@@ -273,9 +274,9 @@ export default function WordleScreen() {
       if (Platform.OS === 'web') {
         if (navigator.clipboard) {
           await navigator.clipboard.writeText(resultEmoji);
-          alert("შედეგი დაკოპირდა ბუფერში! 📋");
+          showAlert("წარმატება", "შედეგი დაკოპირდა ბუფერში! 📋");
         } else {
-          alert(resultEmoji);
+          showAlert("შედეგი", resultEmoji);
         }
       } else {
         await Share.share({ message: resultEmoji });

@@ -24,9 +24,23 @@ export const initializeAds = async () => {
       keywords: ['crossword', 'puzzle', 'game'],
     });
 
+    interstitial.addAdEventListener(AdEventType.ERROR, (error: any) => {
+      console.warn('Interstitial ad load error, retrying in 15s:', error);
+      setTimeout(() => {
+        try { if (!interstitial?.loaded) interstitial?.load(); } catch (e) {}
+      }, 15000);
+    });
+
     rewarded = RewardedAd.createForAdRequest(rewardedAdUnitId, {
       requestNonPersonalizedAdsOnly: true,
       keywords: ['crossword', 'puzzle', 'game'],
+    });
+
+    rewarded.addAdEventListener(AdEventType.ERROR, (error: any) => {
+      console.warn('Rewarded ad load error, retrying in 15s:', error);
+      setTimeout(() => {
+        try { if (!rewarded?.loaded) rewarded?.load(); } catch (e) {}
+      }, 15000);
     });
 
     loadAds();

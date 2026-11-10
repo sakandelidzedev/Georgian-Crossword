@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Switch, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { clearAllProgress } from '../utils/storage';
 import { useAppStore, loadSettings } from '../store/useAppStore';
 import { Themes } from '../theme';
+import { showAlert, showConfirm } from '../utils/alert';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -17,32 +18,18 @@ export default function SettingsScreen() {
   }, []);
 
   const handleClearProgress = async () => {
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm("დარწმუნებული ხართ, რომ გსურთ პროგრესის განულება? ეს წაშლის ყველა გახსნილ დონეს, ვარსკვლავს და მონეტას.");
-      if (confirmed) {
+    showConfirm(
+      "პროგრესის განულება",
+      "დარწმუნებული ხართ, რომ გსურთ პროგრესის განულება? ეს წაშლის ყველა გახსნილ დონეს, ვარსკვლავს და მონეტას.",
+      async () => {
         await clearAllProgress();
-        alert("პროგრესი განულებულია.");
-        window.location.href = '/';
-      }
-    } else {
-      Alert.alert(
-        "პროგრესის განულება",
-        "დარწმუნებული ხართ, რომ გსურთ პროგრესის განულება? ეს წაშლის ყველა გახსნილ დონეს, ვარსკვლავს და მონეტას.",
-        [
-          { text: "გაუქმება", style: "cancel" },
-          { 
-            text: "წაშლა", 
-            style: "destructive",
-            onPress: async () => {
-              await clearAllProgress();
-              Alert.alert("წარმატება", "პროგრესი განულებულია.", [
-                { text: "ოკ", onPress: () => router.replace('/') }
-              ]);
-            }
-          }
-        ]
-      );
-    }
+        showAlert("წარმატება", "პროგრესი განულებულია.", () => {
+          router.replace('/');
+        });
+      },
+      "წაშლა",
+      "გაუქმება"
+    );
   };
 
   return (

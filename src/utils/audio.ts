@@ -1,4 +1,5 @@
 import { Audio } from 'expo-av';
+import { Platform } from 'react-native';
 import { useAppStore } from '../store/useAppStore';
 
 let clickSound: Audio.Sound | null = null;
@@ -7,11 +8,13 @@ let winSound: Audio.Sound | null = null;
 
 export const initAudio = async () => {
   try {
-    await Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false,
-      shouldDuckAndroid: true,
-    });
+    if (Platform.OS !== 'web') {
+      await Audio.setAudioModeAsync({
+        playsInSilentModeIOS: true,
+        staysActiveInBackground: false,
+        shouldDuckAndroid: true,
+      });
+    }
 
     const { sound: click } = await Audio.Sound.createAsync(
       require('../../assets/audio/click.wav')

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming, withRepeat } from 'react-native-reanimated';
 import { CrosswordLevel } from '../data/crosswords';
 import { useAppStore } from '../store/useAppStore';
@@ -39,6 +39,7 @@ const CrosswordGrid = React.memo(({
   const popAnimation = useSharedValue(1);
   const { currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
+  const { width, height } = useWindowDimensions();
 
   useEffect(() => {
     if (errorCells && errorCells.size > 0) {
@@ -154,7 +155,6 @@ const CrosswordGrid = React.memo(({
   const getCellSize = () => {
     const maxCols = level.cols;
     const maxRows = level.rows;
-    const { width, height } = Dimensions.get('window');
     
     const availableWidth = width - (GRID_PADDING * 2) - 40; 
     const availableHeight = height - 350; 

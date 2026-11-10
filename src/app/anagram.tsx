@@ -10,6 +10,7 @@ import { Themes } from '../theme';
 import { DICTIONARY, DictionaryWord } from '../data/dictionary';
 import { getCoins, setCoins as updateCoinsStorage, getAnagramStats, saveAnagramResult, updateStats } from '../utils/storage';
 import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
+import { showAlert } from '../utils/alert';
 
 const GAME_DURATION = 60; // 60 seconds
 
@@ -223,7 +224,7 @@ export default function AnagramScreen() {
   // Hint: Put next correct letter in place (costs 5 coins)
   const handleUseHint = async () => {
     if (!isPlaying || !currentWord || coins < 5) {
-      alert("არასაკმარისი მონეტა (გჭირდებათ 5 მონეტა).");
+      showAlert("არასაკმარისი მონეტა", "მინიშნებისთვის გჭირდებათ 5 მონეტა.");
       return;
     }
 

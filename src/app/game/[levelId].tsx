@@ -16,6 +16,7 @@ import { playCorrectWord, playLevelWin } from '../../utils/audio';
 import FactModal from '../../components/FactModal';
 import { DICTIONARY } from '../../data/dictionary';
 import { updateQuestProgress } from '../../utils/quests';
+import { showAlert } from '../../utils/alert';
 
 const GEORGIAN_CHARS = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ';
 const GEORGIAN_LETTERS_SET = new Set(GEORGIAN_CHARS.split(''));
@@ -586,11 +587,52 @@ export default function GameScreen() {
 
   const useHint = async () => {
     if (!selectedCell || !activeWord || isWon) return;
-    if (isCellLocked(selectedCell.row, selectedCell.col)) return;
-    
+
+    let targetRow = selectedCell.row;
+    let targetCol = selectedCell.col;
+    let targetLetter = '';
+
+    // Check if currently selected cell needs a hint
+    const currentKey = `${targetRow}-${targetCol}`;
+    let r = activeWord.row;
+    let c = activeWord.col;
+    let currentNeedsHint = false;
+
+    for (let i = 0; i < activeWord.word.length; i++) {
+      if (r === targetRow && c === targetCol) {
+        if (!isCellLocked(r, c) && userInputs[currentKey] !== activeWord.word[i]) {
+          currentNeedsHint = true;
+          targetLetter = activeWord.word[i];
+        }
+        break;
+      }
+      if (activeWord.direction === 'across') c++; else r++;
+    }
+
+    // If current selected cell already has the correct letter or is locked, find the next one in the word
+    if (!currentNeedsHint) {
+      r = activeWord.row;
+      c = activeWord.col;
+      for (let i = 0; i < activeWord.word.length; i++) {
+        const k = `${r}-${c}`;
+        if (!isCellLocked(r, c) && userInputs[k] !== activeWord.word[i]) {
+          targetRow = r;
+          targetCol = c;
+          targetLetter = activeWord.word[i];
+          break;
+        }
+        if (activeWord.direction === 'across') c++; else r++;
+      }
+    }
+
+    if (!targetLetter) {
+      showAlert("ყურადღება", "ამ სიტყვის ყველა ასო უკვე სწორად არის გამოცნობილი! 🎉");
+      return;
+    }
+
     if (coins < 10) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      alert("არასაკმარისი მონეტა. გჭირდებათ 10 მონეტა.");
+      showAlert("არასაკმარისი მონეტა", "მინიშნებისთვის გჭირდებათ 10 მონეტა.");
       return;
     }
 
@@ -599,20 +641,8 @@ export default function GameScreen() {
     setCoins(newCoins);
     await updateCoinsStorage(newCoins);
 
-    let r = activeWord.row;
-    let c = activeWord.col;
-    let correctLetter = '';
-    for (let i = 0; i < activeWord.word.length; i++) {
-      if (r === selectedCell.row && c === selectedCell.col) {
-        correctLetter = activeWord.word[i];
-        break;
-      }
-      if (activeWord.direction === 'across') c++; else r++;
-    }
-    
-    if (correctLetter) {
-      handleKeyPress(correctLetter);
-    }
+    setSelectedCell({ row: targetRow, col: targetCol });
+    handleKeyPress(targetLetter);
   };
 
   const useBomb = async () => {
@@ -620,7 +650,7 @@ export default function GameScreen() {
     if (completedWords.has(activeWord.id)) return;
     if (coins < 15) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      alert("არასაკმარისი მონეტა. გჭირდებათ 15 მონეტა.");
+      showAlert("არასაკმარისი მონეტა", "ბომბისთვის გჭირდებათ 15 მონეტა.");
       return;
     }
     
@@ -628,7 +658,7 @@ export default function GameScreen() {
     const wrongLetters = Array.from(allowedLetters).filter(l => !wordChars.has(l) && !bombedLetters.has(l));
     
     if (wrongLetters.length === 0) {
-      alert("ამ სიტყვისთვის ყველა ზედმეტი ასო უკვე ამოღებულია!");
+      showAlert("ყურადღება", "ამ სიტყვისთვის ყველა ზედმეტი ასო უკვე ამოღებულია!");
       return;
     }
 
@@ -650,7 +680,7 @@ export default function GameScreen() {
     
     if (coins < 50) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      alert("არასაკმარისი მონეტა. გჭირდებათ 50 მონეტა.");
+      showAlert("არასაკმარისი მონეტა", "ჯადოსნური ჯოხისთვის გჭირდებათ 50 მონეტა.");
       return;
     }
 
@@ -712,7 +742,7 @@ export default function GameScreen() {
     if (isWon) return;
     if (coins < 5) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      alert("არასაკმარისი მონეტა. გჭირდებათ 5 მონეტა.");
+      showAlert("არასაკმარისი მონეტა", "შეცდომების შესამოწმებლად გჭირდებათ 5 მონეტა.");
       return;
     }
 

@@ -16,6 +16,7 @@ import { Themes } from '../theme';
 
 import { getCurrentLeague } from '../utils/ranks';
 import DailyArchiveModal from '../components/DailyArchiveModal';
+import { showAlert } from '../utils/alert';
 
 export default function LevelSelection() {
   const router = useRouter();
@@ -83,7 +84,7 @@ export default function LevelSelection() {
           if (streakRes.rewardSpins > 0) {
             bonusMsg += ` და +${streakRes.rewardSpins} ბილეთი 🎟️`;
           }
-          alert(bonusMsg);
+          showAlert("ყოველდღიური საჩუქარი", bonusMsg);
         }
 
         // Wordle status
@@ -136,7 +137,7 @@ export default function LevelSelection() {
           const newCoins = currentCoins + 50;
           setCoins(newCoins);
           await updateCoinsStorage(newCoins);
-          alert("გილოცავთ! თქვენ დაგერიცხათ 50 მონეტა 🎉");
+          showAlert("გილოცავთ!", "თქვენ დაგერიცხათ 50 მონეტა 🎉");
         } catch (e) {
           console.error("Error updating coins from ad:", e);
         }
@@ -153,11 +154,11 @@ export default function LevelSelection() {
         rewarded?.show();
       } catch (error) {
         console.error("Error showing rewarded ad:", error);
-        alert("შეცდომა რეკლამის გაშვებისას. სცადეთ მოგვიანებით.");
+        showAlert("შეცდომა", "შეცდომა რეკლამის გაშვებისას. სცადეთ მოგვიანებით.");
         cleanup();
       }
     } else {
-      alert("რეკლამა ჯერ არ ჩატვირთულა. ვცდილობთ თავიდან ჩატვირთვას...");
+      showAlert("ყურადღება", "რეკლამა ჯერ არ ჩატვირთულა. ვცდილობთ თავიდან ჩატვირთვას...");
       try {
         rewarded?.load();
       } catch (e) {}
@@ -188,7 +189,7 @@ export default function LevelSelection() {
             <TouchableOpacity 
               style={styles.streakBadge} 
               activeOpacity={0.7}
-              onPress={() => alert(`🔥 თქვენი სერია: ${streak} დღე!\nშედით ყოველდღე და მიიღეთ მზარდი საჩუქრები და ბილეთები 🎟️`)}
+              onPress={() => showAlert("დღიური სერია", `🔥 თქვენი სერია: ${streak} დღე!\nშედით ყოველდღე და მიიღეთ მზარდი საჩუქრები და ბილეთები 🎟️`)}
             >
               <Text style={styles.streakIcon}>🔥</Text>
               <Text style={styles.streakText}>{streak}</Text>

@@ -9,6 +9,7 @@ import { AppStats, getLevelStars, getStats, getCoins } from '../utils/storage';
 import { getCurrentLeague, LEAGUES, LeagueTier } from '../utils/ranks';
 import { getAchievements, claimAchievementReward, Achievement } from '../utils/achievements';
 import * as Haptics from 'expo-haptics';
+import { showAlert } from '../utils/alert';
 
 export default function StatsScreen() {
   const router = useRouter();
@@ -45,7 +46,7 @@ export default function StatsScreen() {
     const res = await claimAchievementReward(achId);
     if (res.success) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      alert(`გილოცავთ! მიღწევა შესრულებულია: +${res.rewardCoins} მონეტა 🎉`);
+      showAlert("გილოცავთ!", `მიღწევა შესრულებულია: +${res.rewardCoins} მონეტა 🎉`);
       await loadData();
     }
   };
