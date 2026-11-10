@@ -5,8 +5,10 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '../store/useAppStore';
 import { Themes } from '../theme';
-import { AppStats, getLevelStars, getStats } from '../utils/storage';
+import { AppStats, getLevelStars, getStats, getCoins } from '../utils/storage';
 import { getCurrentLeague, LEAGUES, LeagueTier } from '../utils/ranks';
+import { getAchievements, claimAchievementReward, Achievement } from '../utils/achievements';
+import * as Haptics from 'expo-haptics';
 
 export default function StatsScreen() {
   const router = useRouter();
@@ -15,20 +17,42 @@ export default function StatsScreen() {
 
   const [stats, setStats] = useState<AppStats | null>(null);
   const [totalStars, setTotalStars] = useState(0);
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [coins, setCoins] = useState<number>(0);
+
+  const loadData = React.useCallback(async () => {
+    const s = await getStats();
+    setStats(s);
+
+    const allStars = await getLevelStars();
+    const starsSum = Object.values(allStars).reduce((sum, val) => sum + val, 0);
+    setTotalStars(starsSum);
+
+    const achs = await getAchievements();
+    setAchievements(achs);
+
+    const c = await getCoins();
+    setCoins(c);
+  }, []);
 
   useFocusEffect(
     React.useCallback(() => {
-      const loadStats = async () => {
-        const s = await getStats();
-        setStats(s);
-
-        const allStars = await getLevelStars();
-        const starsSum = Object.values(allStars).reduce((sum, val) => sum + val, 0);
-        setTotalStars(starsSum);
-      };
-      loadStats();
-    }, [])
+      loadData();
+    }, [loadData])
   );
+
+  const handleClaimAchievement = async (achId: string) => {
+    const res = await claimAchievementReward(achId);
+    if (res.success) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      alert(`გილოცავთ! მიღწევა შესრულებულია: +${res.rewardCoins} მონეტა 🎉`);
+      await loadData();
+    }
+  };
+
+  const unclaimedCount = useMemo(() => {
+    return achievements.filter(a => a.isUnlocked && !a.isClaimed).length;
+  }, [achievements]);
 
   const leagueData = useMemo(() => getCurrentLeague(totalStars), [totalStars]);
 
@@ -51,8 +75,11 @@ export default function StatsScreen() {
         <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
           <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: activeColors.text }]}>სტატისტიკა და ლიგები</Text>
-        <View style={{ width: 36 }} />
+        <Text style={[styles.headerTitle, { color: activeColors.text }]}>სტატისტიკა და მიღწევები</Text>
+        <View style={styles.coinBadge}>
+          <Text style={styles.coinIcon}>💰</Text>
+          <Text style={styles.coinText}>{coins}</Text>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -174,84 +201,74 @@ export default function StatsScreen() {
 
         {/* ACHIEVEMENTS */}
         <View style={styles.achievementsSection}>
-          <Text style={[styles.sectionTitle, { color: activeColors.text }]}>🎖️ მიღწევები</Text>
-
-          <View style={[styles.achievementRow, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-            <View style={[styles.iconBox, { backgroundColor: completedCount >= 10 ? '#E7F5FF' : '#F1F3F5' }]}>
-              <Text style={{ opacity: completedCount >= 10 ? 1 : 0.3 }}>🔍</Text>
-            </View>
-            <View style={styles.achText}>
-              <Text style={[styles.achTitle, { color: activeColors.text }]}>მაძიებელი</Text>
-              <Text style={styles.achDesc}>დაასრულეთ 10 დონე</Text>
-            </View>
-            {completedCount >= 10 ? <Text style={styles.check}>✓</Text> : <Text style={styles.progress}>{Math.min(completedCount, 10)}/10</Text>}
+          <View style={styles.achievementsHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: activeColors.text, marginBottom: 0 }]}>
+              🎖️ მიღწევები ({achievements.filter(a => a.isClaimed).length}/{achievements.length})
+            </Text>
+            {unclaimedCount > 0 && (
+              <View style={styles.unclaimedBadge}>
+                <Text style={styles.unclaimedBadgeText}>{unclaimedCount} ასაღები!</Text>
+              </View>
+            )}
           </View>
 
-          <View style={[styles.achievementRow, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-            <View style={[styles.iconBox, { backgroundColor: completedCount >= 30 ? '#F3F0FF' : '#F1F3F5' }]}>
-              <Text style={{ opacity: completedCount >= 30 ? 1 : 0.3 }}>👑</Text>
-            </View>
-            <View style={styles.achText}>
-              <Text style={[styles.achTitle, { color: activeColors.text }]}>ოსტატი</Text>
-              <Text style={styles.achDesc}>დაასრულეთ 30 დონე</Text>
-            </View>
-            {completedCount >= 30 ? <Text style={styles.check}>✓</Text> : <Text style={styles.progress}>{Math.min(completedCount, 30)}/30</Text>}
-          </View>
+          {achievements.map((ach) => {
+            const isCompleted = ach.isUnlocked;
+            const progressPercent = Math.min(100, Math.round((ach.current / ach.target) * 100));
 
-          <View style={[styles.achievementRow, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-            <View style={[styles.iconBox, { backgroundColor: completedCount >= 50 ? '#FFF4E6' : '#F1F3F5' }]}>
-              <Text style={{ opacity: completedCount >= 50 ? 1 : 0.3 }}>🧠</Text>
-            </View>
-            <View style={styles.achText}>
-              <Text style={[styles.achTitle, { color: activeColors.text }]}>მოაზროვნე</Text>
-              <Text style={styles.achDesc}>დაასრულეთ 50 დონე</Text>
-            </View>
-            {completedCount >= 50 ? <Text style={styles.check}>✓</Text> : <Text style={styles.progress}>{Math.min(completedCount, 50)}/50</Text>}
-          </View>
+            return (
+              <View 
+                key={ach.id} 
+                style={[
+                  styles.achievementRow, 
+                  { 
+                    backgroundColor: activeColors.headerBackground, 
+                    borderColor: ach.isClaimed ? '#51CF66' : isCompleted ? '#FAB005' : activeColors.cellBorder 
+                  }
+                ]}
+              >
+                <View style={[styles.iconBox, { backgroundColor: isCompleted ? '#FFF9DB' : '#F1F3F5' }]}>
+                  <Text style={{ fontSize: 24, opacity: isCompleted ? 1 : 0.4 }}>{ach.icon}</Text>
+                </View>
 
-          <View style={[styles.achievementRow, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-            <View style={[styles.iconBox, { backgroundColor: completedCount >= 100 ? '#FFF9DB' : '#F1F3F5' }]}>
-              <Text style={{ opacity: completedCount >= 100 ? 1 : 0.3 }}>🦉</Text>
-            </View>
-            <View style={styles.achText}>
-              <Text style={[styles.achTitle, { color: activeColors.text }]}>გენიოსი</Text>
-              <Text style={styles.achDesc}>დაასრულეთ 100 დონე</Text>
-            </View>
-            {completedCount >= 100 ? <Text style={styles.check}>✓</Text> : <Text style={styles.progress}>{Math.min(completedCount, 100)}/100</Text>}
-          </View>
+                <View style={styles.achText}>
+                  <Text style={[styles.achTitle, { color: activeColors.text }]}>{ach.title}</Text>
+                  <Text style={styles.achDesc}>{ach.description}</Text>
 
-          <View style={[styles.achievementRow, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-            <View style={[styles.iconBox, { backgroundColor: (stats?.fastWins || 0) >= 1 ? '#EBFBEE' : '#F1F3F5' }]}>
-              <Text style={{ opacity: (stats?.fastWins || 0) >= 1 ? 1 : 0.3 }}>⚡</Text>
-            </View>
-            <View style={styles.achText}>
-              <Text style={[styles.achTitle, { color: activeColors.text }]}>სწრაფი გონება</Text>
-              <Text style={styles.achDesc}>დაასრულეთ დონე 1 წუთში</Text>
-            </View>
-            {(stats?.fastWins || 0) >= 1 ? <Text style={styles.check}>✓</Text> : <Text style={styles.progress}>0/1</Text>}
-          </View>
+                  {/* Progress bar */}
+                  <View style={styles.achProgressBg}>
+                    <View 
+                      style={[
+                        styles.achProgressFill, 
+                        { 
+                          width: `${progressPercent}%`, 
+                          backgroundColor: ach.isClaimed ? '#40C057' : isCompleted ? '#FAB005' : activeColors.primary 
+                        }
+                      ]} 
+                    />
+                  </View>
+                  <Text style={styles.achProgressText}>{ach.current} / {ach.target}</Text>
+                </View>
 
-          <View style={[styles.achievementRow, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-            <View style={[styles.iconBox, { backgroundColor: (stats?.flawlessWins || 0) >= 1 ? '#E3FAFC' : '#F1F3F5' }]}>
-              <Text style={{ opacity: (stats?.flawlessWins || 0) >= 1 ? 1 : 0.3 }}>🎯</Text>
-            </View>
-            <View style={styles.achText}>
-              <Text style={[styles.achTitle, { color: activeColors.text }]}>უშეცდომო</Text>
-              <Text style={styles.achDesc}>დაასრულეთ დონე 0 შეცდომით</Text>
-            </View>
-            {(stats?.flawlessWins || 0) >= 1 ? <Text style={styles.check}>✓</Text> : <Text style={styles.progress}>0/1</Text>}
-          </View>
-
-          <View style={[styles.achievementRow, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-            <View style={[styles.iconBox, { backgroundColor: (stats?.currentStreak || 0) >= 7 ? '#FFF4E6' : '#F1F3F5' }]}>
-              <Text style={{ opacity: (stats?.currentStreak || 0) >= 7 ? 1 : 0.3 }}>🔥</Text>
-            </View>
-            <View style={styles.achText}>
-              <Text style={[styles.achTitle, { color: activeColors.text }]}>ერთგული მოთამაშე</Text>
-              <Text style={styles.achDesc}>მიაღწიეთ 7-დღიან სერიას</Text>
-            </View>
-            {(stats?.currentStreak || 0) >= 7 ? <Text style={styles.check}>✓</Text> : <Text style={styles.progress}>{Math.min(stats?.currentStreak || 0, 7)}/7</Text>}
-          </View>
+                {ach.isClaimed ? (
+                  <View style={styles.claimedBadgeBox}>
+                    <Text style={styles.claimedBadgeText}>✓</Text>
+                  </View>
+                ) : isCompleted ? (
+                  <TouchableOpacity 
+                    style={[styles.claimAchBtn, { backgroundColor: '#40C057' }]}
+                    onPress={() => handleClaimAchievement(ach.id)}
+                  >
+                    <Text style={styles.claimAchBtnText}>+{ach.rewardCoins} 💰</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <View style={styles.lockedAchBadge}>
+                    <Text style={styles.lockedAchBadgeText}>+{ach.rewardCoins} 💰</Text>
+                  </View>
+                )}
+              </View>
+            );
+          })}
         </View>
 
       </ScrollView>
@@ -440,11 +457,40 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  achievementsSection: { marginBottom: 20 },
+  coinBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF9DB',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#FAB005',
+  },
+  coinIcon: { fontSize: 16, marginRight: 4 },
+  coinText: { fontSize: 15, fontWeight: '800', color: '#E67700' },
+  achievementsSection: { marginBottom: 30 },
+  achievementsHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  unclaimedBadge: {
+    backgroundColor: '#FA5252',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  unclaimedBadgeText: {
+    color: '#FFF',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
   achievementRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 15,
+    padding: 14,
     borderRadius: 14,
     borderWidth: 1,
     marginBottom: 10,
@@ -452,11 +498,61 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 48, height: 48, borderRadius: 24,
     justifyContent: 'center', alignItems: 'center',
-    marginRight: 14,
+    marginRight: 12,
   },
-  achText: { flex: 1 },
+  achText: { flex: 1, marginRight: 8 },
   achTitle: { fontSize: 15, fontWeight: 'bold', marginBottom: 2 },
-  achDesc: { fontSize: 12, color: '#868E96' },
-  check: { fontSize: 18, color: '#40C057', fontWeight: 'bold' },
-  progress: { fontSize: 13, color: '#ADB5BD', fontWeight: '600' },
+  achDesc: { fontSize: 12, color: '#868E96', marginBottom: 6 },
+  achProgressBg: {
+    height: 6,
+    backgroundColor: '#E9ECEF',
+    borderRadius: 3,
+    overflow: 'hidden',
+    marginBottom: 3,
+  },
+  achProgressFill: {
+    height: '100%',
+    borderRadius: 3,
+  },
+  achProgressText: {
+    fontSize: 11,
+    color: '#ADB5BD',
+    fontWeight: '600',
+  },
+  claimedBadgeBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#EBFBEE',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#40C057',
+  },
+  claimedBadgeText: {
+    color: '#40C057',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  claimAchBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  claimAchBtnText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+  lockedAchBadge: {
+    backgroundColor: '#F1F3F5',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  lockedAchBadgeText: {
+    color: '#868E96',
+    fontWeight: '600',
+    fontSize: 12,
+  },
 });

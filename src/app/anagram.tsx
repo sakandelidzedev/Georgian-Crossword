@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Dimensions, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, Dimensions, ScrollView, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +12,16 @@ import { getCoins, setCoins as updateCoinsStorage, getAnagramStats, saveAnagramR
 import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
 
 const GAME_DURATION = 60; // 60 seconds
+
+const GEORGIAN_CHARS = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ';
+const GEORGIAN_LETTERS_SET = new Set(GEORGIAN_CHARS.split(''));
+
+const EN_TO_KA: Record<string, string> = {
+  a: 'ა', b: 'ბ', g: 'გ', d: 'დ', e: 'ე', v: 'ვ', z: 'ზ', t: 'თ', i: 'ი',
+  k: 'კ', l: 'ლ', m: 'მ', n: 'ნ', o: 'ო', p: 'პ', j: 'ჟ', r: 'რ', s: 'ს',
+  u: 'უ', f: 'ფ', q: 'ქ', y: 'ყ', c: 'ც', w: 'წ', x: 'ხ', h: 'ჰ',
+  R: 'ღ', S: 'შ', C: 'ჩ', Z: 'ძ', T: 'თ', W: 'ჭ', J: 'ჟ'
+};
 
 interface LetterItem {
   id: string;
@@ -217,19 +227,96 @@ export default function AnagramScreen() {
       return;
     }
 
-    const nextIndex = selectedLetters.length;
+    // Check how many currently selected letters are already correct in order
+    let matchCount = 0;
+    while (
+      matchCount < selectedLetters.length &&
+      selectedLetters[matchCount].char === currentWord.word[matchCount]
+    ) {
+      matchCount++;
+    }
+
+    let currentSelected = selectedLetters;
+    let currentPool = scrambledLetters;
+
+    // If there were wrong letters at or after matchCount, return them to pool
+    if (matchCount < selectedLetters.length) {
+      const wrongIds = new Set(selectedLetters.slice(matchCount).map(l => l.id));
+      currentSelected = selectedLetters.slice(0, matchCount);
+      currentPool = scrambledLetters.map(l => wrongIds.has(l.id) ? { ...l, isUsed: false } : l);
+      setSelectedLetters(currentSelected);
+      setScrambledLetters(currentPool);
+    }
+
+    const nextIndex = matchCount;
     if (nextIndex >= currentWord.word.length) return;
 
     const neededChar = currentWord.word[nextIndex];
-    const availableItem = scrambledLetters.find(l => !l.isUsed && l.char === neededChar);
+    const availableItem = currentPool.find(l => !l.isUsed && l.char === neededChar);
 
     if (availableItem) {
       const newCoins = coins - 5;
       setCoins(newCoins);
       await updateCoinsStorage(newCoins);
-      handleSelectLetter(availableItem);
+      
+      const newSelected = [...currentSelected, availableItem];
+      setSelectedLetters(newSelected);
+      setScrambledLetters(currentPool.map(l => l.id === availableItem.id ? { ...l, isUsed: true } : l));
+
+      if (newSelected.length === currentWord.word.length) {
+        const guessedWord = newSelected.map(l => l.char).join('');
+        if (guessedWord === currentWord.word) {
+          playCorrectWord();
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+          const wordPoints = currentWord.word.length * 10 * streak;
+          const rewardCoins = 5 + (streak > 2 ? 5 : 0);
+
+          setScore(prev => prev + wordPoints);
+          setSolvedCount(prev => prev + 1);
+          setStreak(prev => Math.min(prev + 1, 5));
+          setEarnedCoins(prev => prev + rewardCoins);
+          setTimeLeft(prev => Math.min(prev + 3, GAME_DURATION));
+
+          setTimeout(() => {
+            nextWord();
+          }, 300);
+        }
+      }
     }
   };
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isPlaying || !currentWord) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (selectedLetters.length > 0) {
+          handleRemoveLetter(selectedLetters[selectedLetters.length - 1]);
+        }
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        handleShuffle();
+      } else {
+        const key = e.key;
+        const char = GEORGIAN_LETTERS_SET.has(key) ? key : EN_TO_KA[key];
+        if (char) {
+          const item = scrambledLetters.find(l => !l.isUsed && l.char === char);
+          if (item) {
+            e.preventDefault();
+            handleSelectLetter(item);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlaying, currentWord, selectedLetters, scrambledLetters]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>

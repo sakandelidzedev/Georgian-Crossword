@@ -31,18 +31,26 @@ export const setupDailyNotification = async () => {
     // Cancel existing scheduled notifications to avoid duplicates
     await Notifications.cancelAllScheduledNotificationsAsync();
 
-    // Schedule daily notification at 19:00 (7:00 PM)
+    // Schedule daily notification at 19:00 (7:00 PM) with backwards & forwards compatible trigger
+    const trigger: any = (Notifications as any).SchedulableTriggerInputTypes?.DAILY
+      ? {
+          type: (Notifications as any).SchedulableTriggerInputTypes.DAILY,
+          hour: 19,
+          minute: 0,
+        }
+      : {
+          hour: 19,
+          minute: 0,
+          repeats: true,
+        };
+
     await Notifications.scheduleNotificationAsync({
       content: {
         title: '⭐ დღის კროსვორდი მზადაა! 🎁',
         body: 'შემოდი, ამოხსენი დღევანდელი კროსვორდი და მიიღე 50 მონეტა!',
         sound: true,
       },
-      trigger: {
-        hour: 19,
-        minute: 0,
-        repeats: true,
-      } as any,
+      trigger,
     });
   } catch (error) {
     console.error("Error setting up daily notifications", error);

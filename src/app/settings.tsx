@@ -5,10 +5,12 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { clearAllProgress } from '../utils/storage';
 import { useAppStore, loadSettings } from '../store/useAppStore';
+import { Themes } from '../theme';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { isSmartKeyboard, toggleSmartKeyboard, soundEnabled, toggleSound } = useAppStore();
+  const { currentTheme, isSmartKeyboard, toggleSmartKeyboard, soundEnabled, toggleSound } = useAppStore();
+  const activeColors = Themes[currentTheme].colors;
 
   useEffect(() => {
     loadSettings();
@@ -44,34 +46,34 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
-          <Text style={styles.backButtonText}>←</Text>
+    <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
+      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderBottomColor: activeColors.cellBorder }]}>
+        <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
+          <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>პარამეტრები</Text>
+        <Text style={[styles.title, { color: activeColors.text }]}>პარამეტრები</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <View style={styles.content}>
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>პარამეტრები</Text>
-          <View style={styles.settingRow}>
-            <Text style={styles.settingLabel}>🔊 ხმოვანი ეფექტები</Text>
+          <View style={[styles.settingRow, { backgroundColor: activeColors.cellBackground, borderColor: activeColors.cellBorder }]}>
+            <Text style={[styles.settingLabel, { color: activeColors.text }]}>🔊 ხმოვანი ეფექტები</Text>
             <Switch
               value={soundEnabled}
               onValueChange={toggleSound}
-              trackColor={{ false: '#DEE2E6', true: '#3B5BDB' }}
+              trackColor={{ false: activeColors.cellBorder, true: activeColors.primary }}
               thumbColor={'#FFFFFF'}
             />
           </View>
-          <View style={[styles.settingRow, { marginTop: 10 }]}>
-            <Text style={styles.settingLabel}>⌨️ ჭკვიანი კლავიატურა</Text>
+          <View style={[styles.settingRow, { backgroundColor: activeColors.cellBackground, borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+            <Text style={[styles.settingLabel, { color: activeColors.text }]}>⌨️ ჭკვიანი კლავიატურა</Text>
             <Switch
               value={isSmartKeyboard}
               onValueChange={toggleSmartKeyboard}
-              trackColor={{ false: '#DEE2E6', true: '#3B5BDB' }}
+              trackColor={{ false: activeColors.cellBorder, true: activeColors.primary }}
               thumbColor={'#FFFFFF'}
             />
           </View>
@@ -86,9 +88,9 @@ export default function SettingsScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>შესახებ</Text>
-          <View style={styles.infoBox}>
-            <Text style={styles.infoText}>ქართული კროსვორდი</Text>
-            <Text style={styles.infoSubtext}>ვერსია 1.1.3</Text>
+          <View style={[styles.infoBox, { backgroundColor: activeColors.cellBackground, borderColor: activeColors.cellBorder }]}>
+            <Text style={[styles.infoText, { color: activeColors.text }]}>ქართული კროსვორდი</Text>
+            <Text style={styles.infoSubtext}>ვერსია 1.2.0</Text>
             <TouchableOpacity 
               style={{ marginTop: 15, paddingVertical: 8, paddingHorizontal: 15, backgroundColor: '#E7F5FF', borderRadius: 8 }}
               onPress={() => router.push('/privacy')}

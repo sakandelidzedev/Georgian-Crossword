@@ -15,6 +15,7 @@ import * as StoreReview from 'expo-store-review';
 import { Themes } from '../theme';
 
 import { getCurrentLeague } from '../utils/ranks';
+import DailyArchiveModal from '../components/DailyArchiveModal';
 
 export default function LevelSelection() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function LevelSelection() {
   const [coins, setCoins] = useState<number>(0);
   const [streak, setStreak] = useState<number>(1);
   const [wordleCompleted, setWordleCompleted] = useState<boolean>(false);
+  const [showArchiveModal, setShowArchiveModal] = useState<boolean>(false);
 
   const totalStars = React.useMemo(() => {
     return Object.values(levelStars).reduce((sum, val) => sum + val, 0);
@@ -74,7 +76,10 @@ export default function LevelSelection() {
             await addSpins(streakRes.rewardSpins);
           }
           
-          let bonusMsg = `🔥 ${streakRes.streak}-დღიანი სერია!\nთქვენ დაგერიცხათ +${streakRes.rewardCoins} მონეტა 🎁`;
+          let bonusMsg = streakRes.freezeUsed 
+            ? `🛡️ სერიის დამცავმა გადაარჩინა შენი ${streakRes.streak}-დღიანი სერია!\nდაგერიცხათ +${streakRes.rewardCoins} მონეტა 🎁`
+            : `🔥 ${streakRes.streak}-დღიანი სერია!\nთქვენ დაგერიცხათ +${streakRes.rewardCoins} მონეტა 🎁`;
+
           if (streakRes.rewardSpins > 0) {
             bonusMsg += ` და +${streakRes.rewardSpins} ბილეთი 🎟️`;
           }
@@ -225,15 +230,13 @@ export default function LevelSelection() {
           <TouchableOpacity 
             style={[styles.dailyBtn, levelStars[getDailyLevel().id] ? styles.dailyBtnCompleted : null]}
             onPress={() => {
-              if (!levelStars[getDailyLevel().id]) {
-                const daily = getDailyLevel();
-                router.push(`/game/${daily.id}`);
-              }
+              const daily = getDailyLevel();
+              router.push(`/game/${daily.id}`);
             }}
-            activeOpacity={levelStars[getDailyLevel().id] ? 1 : 0.7}
+            activeOpacity={0.7}
           >
             <Text style={styles.dailyBtnText}>
-              {levelStars[getDailyLevel().id] ? '✓' : 'თამაში'}
+              {levelStars[getDailyLevel().id] ? 'ნახვა ✓' : 'თამაში'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -271,6 +274,22 @@ export default function LevelSelection() {
             <Text style={styles.dailyBtnText}>თამაში</Text>
           </TouchableOpacity>
         </View>
+
+        {/* DAILY ARCHIVE BUTTON */}
+        <TouchableOpacity 
+          style={[styles.archiveBtn, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}
+          onPress={() => setShowArchiveModal(true)}
+          activeOpacity={0.7}
+        >
+          <View style={styles.archiveBtnLeft}>
+            <Text style={styles.archiveBtnIcon}>📅</Text>
+            <View>
+              <Text style={[styles.archiveBtnTitle, { color: activeColors.text }]}>გასული დღეების არქივი</Text>
+              <Text style={styles.archiveBtnSubtitle}>გამოტოვებული კროსვორდები და Wordle (14 დღე)</Text>
+            </View>
+          </View>
+          <Text style={[styles.archiveBtnArrow, { color: activeColors.primary }]}>→</Text>
+        </TouchableOpacity>
 
         {crosswordCategories.map(category => (
           <View key={category.id} style={styles.categorySection}>
@@ -321,6 +340,17 @@ export default function LevelSelection() {
       <AdBanner />
 
       <Onboarding />
+
+      <DailyArchiveModal
+        visible={showArchiveModal}
+        onClose={() => setShowArchiveModal(false)}
+        onSelectDailyCrossword={(dateStr) => {
+          router.push(`/game/daily-${dateStr}`);
+        }}
+        onSelectDailyWordle={(dateStr) => {
+          router.push(`/wordle?date=${dateStr}`);
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -593,5 +623,38 @@ const styles = StyleSheet.create({
   star: {
     fontSize: 10,
     marginHorizontal: 1,
+  },
+  archiveBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginTop: 12,
+    marginBottom: 5,
+  },
+  archiveBtnLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  archiveBtnIcon: {
+    fontSize: 24,
+    marginRight: 12,
+  },
+  archiveBtnTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  archiveBtnSubtitle: {
+    fontSize: 11,
+    color: '#868E96',
+    marginTop: 2,
+  },
+  archiveBtnArrow: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginLeft: 8,
   },
 });

@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useAppStore } from '../store/useAppStore';
 import { Themes } from '../theme';
 import { getQuests, Quest, claimQuestReward, getSpins, addSpins } from '../utils/quests';
-import { getCoins, setCoins as updateCoinsStorage } from '../utils/storage';
+import { getCoins, setCoins as updateCoinsStorage, getMysteryChestStatus, claimMysteryChest } from '../utils/storage';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
 
@@ -24,12 +24,27 @@ export default function WheelScreen() {
   const [spinning, setSpinning] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [wonPrize, setWonPrize] = useState<number | null>(null);
+  const [chestStatus, setChestStatus] = useState<{ canClaim: boolean; remainingSeconds: number }>({ canClaim: true, remainingSeconds: 0 });
 
   const spinValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (chestStatus.remainingSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setChestStatus(prev => {
+        if (prev.remainingSeconds <= 1) {
+          clearInterval(timer);
+          return { canClaim: true, remainingSeconds: 0 };
+        }
+        return { ...prev, remainingSeconds: prev.remainingSeconds - 1 };
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [chestStatus.remainingSeconds]);
 
   const loadData = async () => {
     const q = await getQuests();
@@ -38,6 +53,29 @@ export default function WheelScreen() {
     setSpins(s);
     const c = await getCoins();
     setCoins(c);
+    const ch = await getMysteryChestStatus();
+    setChestStatus(ch);
+  };
+
+  const handleClaimChest = async () => {
+    if (!chestStatus.canClaim) return;
+    const res = await claimMysteryChest();
+    if (res.spins > 0) {
+      await addSpins(res.spins);
+    }
+    setShowConfetti(true);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    let msg = `🎉 თქვენ გახსენით საიდუმლო სკივრი!\nდაგერიცხათ +${res.coins} მონეტა 💰`;
+    if (res.spins > 0) msg += ` და +${res.spins} ბილეთი 🎟️`;
+    Alert.alert("საიდუმლო სკივრი", msg);
+    await loadData();
+  };
+
+  const formatCountdown = (sec: number) => {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
   const handleClaim = async (questId: string) => {
@@ -178,6 +216,26 @@ export default function WheelScreen() {
           {wonPrize !== null && wonPrize > 0 && (
             <Text style={styles.wonText}>თქვენ მოიგეთ {wonPrize} მონეტა!</Text>
           )}
+        </View>
+
+        {/* MYSTERY CHEST */}
+        <View style={[styles.chestCard, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
+          <View style={styles.chestLeft}>
+            <Text style={{ fontSize: 32 }}>🎁</Text>
+            <View style={{ marginLeft: 12, flex: 1 }}>
+              <Text style={[styles.chestTitle, { color: activeColors.text }]}>საიდუმლო სკივრი</Text>
+              <Text style={styles.chestDesc}>
+                {chestStatus.canClaim ? 'მზადაა! გახსენი და მიიღე საჩუქარი' : `შემდეგი საჩუქარი: ⏱️ ${formatCountdown(chestStatus.remainingSeconds)}`}
+              </Text>
+            </View>
+          </View>
+          <TouchableOpacity 
+            style={[styles.chestBtn, { backgroundColor: chestStatus.canClaim ? '#40C057' : '#CED4DA' }]}
+            onPress={handleClaimChest}
+            disabled={!chestStatus.canClaim}
+          >
+            <Text style={styles.chestBtnText}>{chestStatus.canClaim ? 'გახსნა 🎉' : 'მალე'}</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.questsSection}>
@@ -326,6 +384,40 @@ const styles = StyleSheet.create({
   },
   wonText: {
     marginTop: 15, fontSize: 18, fontWeight: 'bold', color: '#40C057'
+  },
+  chestCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 30,
+  },
+  chestLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 10,
+  },
+  chestTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  chestDesc: {
+    fontSize: 12,
+    color: '#868E96',
+    marginTop: 2,
+  },
+  chestBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  chestBtnText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 13,
   },
   
   questsSection: {},

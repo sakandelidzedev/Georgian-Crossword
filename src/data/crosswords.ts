@@ -34,9 +34,9 @@ export const getAllLevels = (): CrosswordLevel[] => {
   return crosswordCategories.flatMap(c => c.levels);
 };
 
-export const getDailyLevel = (): CrosswordLevel => {
+export const getDailyLevel = (customDateStr?: string): CrosswordLevel => {
   const today = new Date();
-  const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const dateStr = customDateStr || `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const dailyId = `daily-${dateStr}`;
   const generated = generateCrossword(dailyId, dateStr);
   

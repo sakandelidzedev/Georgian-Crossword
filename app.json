@@ -2,7 +2,7 @@
   "expo": {
     "name": "ქართული კროსვორდი",
     "slug": "crossword",
-    "version": "1.1.3",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "crossword",
@@ -15,14 +15,14 @@
     },
     "ios": {
       "bundleIdentifier": "com.sakandelidze.crossword",
-      "buildNumber": "21",
+      "buildNumber": "22",
       "icon": "./assets/images/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "versionCode": 16,
+      "versionCode": 17,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

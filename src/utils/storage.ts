@@ -207,6 +207,24 @@ export const updateStats = async (updates: Partial<AppStats>): Promise<void> => 
 };
 
 const STREAK_KEY = '@crossword_streak_v2';
+const STREAK_FREEZES_KEY = '@crossword_streak_freezes_v1';
+
+export const getStreakFreezes = async (): Promise<number> => {
+  try {
+    const val = await AsyncStorage.getItem(STREAK_FREEZES_KEY);
+    return val != null ? parseInt(val, 10) : 0;
+  } catch (e) {
+    return 0;
+  }
+};
+
+export const setStreakFreezes = async (count: number): Promise<void> => {
+  try {
+    await AsyncStorage.setItem(STREAK_FREEZES_KEY, Math.max(0, Math.min(count, 2)).toString());
+  } catch (e) {
+    console.error('Error saving streak freezes', e);
+  }
+};
 
 export interface StreakData {
   currentStreak: number;
@@ -231,6 +249,7 @@ export const checkAndUpdateDailyStreak = async (): Promise<{
   isNewDay: boolean;
   rewardCoins: number;
   rewardSpins: number;
+  freezeUsed: boolean;
 }> => {
   try {
     const today = new Date();
@@ -238,19 +257,30 @@ export const checkAndUpdateDailyStreak = async (): Promise<{
     
     const current = await getStreakData();
     if (current.lastLoginDate === todayStr) {
-      return { streak: current.currentStreak, isNewDay: false, rewardCoins: 0, rewardSpins: 0 };
+      return { streak: current.currentStreak, isNewDay: false, rewardCoins: 0, rewardSpins: 0, freezeUsed: false };
     }
 
     let newStreak = 1;
+    let freezeUsed = false;
     if (current.lastLoginDate) {
-      const lastDate = new Date(current.lastLoginDate);
-      const diffTime = today.getTime() - lastDate.getTime();
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      const [ly, lm, ld] = current.lastLoginDate.split('-').map(Number);
+      const lastMidnight = new Date(ly, lm - 1, ld).getTime();
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+      const diffDays = Math.round((todayMidnight - lastMidnight) / (1000 * 60 * 60 * 24));
 
       if (diffDays === 1) {
         newStreak = current.currentStreak + 1;
-      } else if (diffDays === 0) {
+      } else if (diffDays <= 0) {
         newStreak = current.currentStreak;
+      } else if (diffDays === 2) {
+        const freezes = await getStreakFreezes();
+        if (freezes > 0) {
+          await setStreakFreezes(freezes - 1);
+          newStreak = current.currentStreak + 1;
+          freezeUsed = true;
+        } else {
+          newStreak = 1;
+        }
       } else {
         newStreak = 1; // Streak broken
       }
@@ -279,10 +309,11 @@ export const checkAndUpdateDailyStreak = async (): Promise<{
       streak: newStreak,
       isNewDay: true,
       rewardCoins,
-      rewardSpins
+      rewardSpins,
+      freezeUsed,
     };
   } catch (e) {
-    return { streak: 1, isNewDay: false, rewardCoins: 20, rewardSpins: 0 };
+    return { streak: 1, isNewDay: false, rewardCoins: 20, rewardSpins: 0, freezeUsed: false };
   }
 };
 
@@ -354,6 +385,45 @@ export const updateWordleStats = async (won: boolean, attempts: number): Promise
     return stats;
   } catch (e) {
     return defaultWordleStats;
+  }
+};
+
+const MYSTERY_CHEST_KEY = '@crossword_last_mystery_chest_v1';
+const CHEST_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 4 hours
+
+export const getMysteryChestStatus = async (): Promise<{ canClaim: boolean; remainingSeconds: number }> => {
+  try {
+    const val = await AsyncStorage.getItem(MYSTERY_CHEST_KEY);
+    if (!val) {
+      return { canClaim: true, remainingSeconds: 0 };
+    }
+    const lastTime = parseInt(val, 10);
+    const now = Date.now();
+    const diff = now - lastTime;
+    if (diff >= CHEST_COOLDOWN_MS) {
+      return { canClaim: true, remainingSeconds: 0 };
+    }
+    return {
+      canClaim: false,
+      remainingSeconds: Math.ceil((CHEST_COOLDOWN_MS - diff) / 1000),
+    };
+  } catch (e) {
+    return { canClaim: true, remainingSeconds: 0 };
+  }
+};
+
+export const claimMysteryChest = async (): Promise<{ coins: number; spins: number }> => {
+  try {
+    const coinsReward = Math.floor(Math.random() * 40) + 25; // 25 to 65 coins
+    const spinsReward = Math.random() > 0.4 ? 1 : 0; // 60% chance of ticket
+
+    const currentCoins = await getCoins();
+    await setCoins(currentCoins + coinsReward);
+    await AsyncStorage.setItem(MYSTERY_CHEST_KEY, Date.now().toString());
+
+    return { coins: coinsReward, spins: spinsReward };
+  } catch (e) {
+    return { coins: 30, spins: 0 };
   }
 };
 

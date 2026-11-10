@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, Dimensions, Share, Platform, ScrollView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
@@ -14,6 +14,16 @@ import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
 
 const WORD_LENGTH = 5;
 const MAX_ATTEMPTS = 6;
+
+const GEORGIAN_CHARS = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ';
+const GEORGIAN_LETTERS_SET = new Set(GEORGIAN_CHARS.split(''));
+
+const EN_TO_KA: Record<string, string> = {
+  a: 'ა', b: 'ბ', g: 'გ', d: 'დ', e: 'ე', v: 'ვ', z: 'ზ', t: 'თ', i: 'ი',
+  k: 'კ', l: 'ლ', m: 'მ', n: 'ნ', o: 'ო', p: 'პ', j: 'ჟ', r: 'რ', s: 'ს',
+  u: 'უ', f: 'ფ', q: 'ქ', y: 'ყ', c: 'ც', w: 'წ', x: 'ხ', h: 'ჰ',
+  R: 'ღ', S: 'შ', C: 'ჩ', Z: 'ძ', T: 'თ', W: 'ჭ', J: 'ჟ'
+};
 
 const KEYBOARD_ROWS = [
   ['ქ','წ','ე','რ','ტ','ყ','უ','ი','ო','პ'],
@@ -28,10 +38,13 @@ export default function WordleScreen() {
   const { currentTheme } = useAppStore();
   const activeColors = Themes[currentTheme].colors;
 
+  const params = useLocalSearchParams<{ date?: string }>();
+
   const todayStr = useMemo(() => {
+    if (params.date) return params.date;
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }, []);
+  }, [params.date]);
 
   const targetWord = useMemo(() => getDailyWordleWord(todayStr), [todayStr]);
 
@@ -70,25 +83,57 @@ export default function WordleScreen() {
     init();
   }, [todayStr]);
 
+  const getGuessStatuses = useCallback((guess: string): ('correct' | 'present' | 'absent')[] => {
+    const statuses: ('correct' | 'present' | 'absent')[] = Array(guess.length).fill('absent');
+    const targetCounts: Record<string, number> = {};
+
+    for (let i = 0; i < targetWord.length; i++) {
+      if (guess[i] === targetWord[i]) {
+        statuses[i] = 'correct';
+      } else {
+        const char = targetWord[i];
+        targetCounts[char] = (targetCounts[char] || 0) + 1;
+      }
+    }
+
+    for (let i = 0; i < guess.length; i++) {
+      if (statuses[i] !== 'correct') {
+        const char = guess[i];
+        if (targetCounts[char] && targetCounts[char] > 0) {
+          statuses[i] = 'present';
+          targetCounts[char]--;
+        }
+      }
+    }
+
+    return statuses;
+  }, [targetWord]);
+
   // Key letter statuses for coloring keyboard keys
   const keyStatuses = useMemo(() => {
     const statuses: Record<string, 'correct' | 'present' | 'absent'> = {};
 
     guesses.forEach(guess => {
+      const rowStatuses = getGuessStatuses(guess);
       for (let i = 0; i < guess.length; i++) {
         const letter = guess[i];
-        if (targetWord[i] === letter) {
+        const st = rowStatuses[i];
+        if (st === 'correct') {
           statuses[letter] = 'correct';
-        } else if (targetWord.includes(letter) && statuses[letter] !== 'correct') {
-          statuses[letter] = 'present';
-        } else if (!targetWord.includes(letter) && !statuses[letter]) {
-          statuses[letter] = 'absent';
+        } else if (st === 'present') {
+          if (statuses[letter] !== 'correct') {
+            statuses[letter] = 'present';
+          }
+        } else if (st === 'absent') {
+          if (!statuses[letter]) {
+            statuses[letter] = 'absent';
+          }
         }
       }
     });
 
     return statuses;
-  }, [guesses, targetWord]);
+  }, [guesses, getGuessStatuses]);
 
   const handleKeyPress = useCallback((letter: string) => {
     if (isGameOver) return;
@@ -176,11 +221,37 @@ export default function WordleScreen() {
     }
   }, [isGameOver, currentGuess, guesses, targetWord, coins, todayStr]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isGameOver) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleEnter();
+      } else {
+        const key = e.key;
+        if (GEORGIAN_LETTERS_SET.has(key)) {
+          e.preventDefault();
+          handleKeyPress(key);
+        } else if (EN_TO_KA[key]) {
+          e.preventDefault();
+          handleKeyPress(EN_TO_KA[key]);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isGameOver, handleBackspace, handleEnter, handleKeyPress]);
+
   const getTileStatus = (guess: string, index: number): 'correct' | 'present' | 'absent' => {
-    const char = guess[index];
-    if (targetWord[index] === char) return 'correct';
-    if (targetWord.includes(char)) return 'present';
-    return 'absent';
+    return getGuessStatuses(guess)[index] || 'absent';
   };
 
   const handleShare = async () => {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Share } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Share, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -16,6 +16,16 @@ import { playCorrectWord, playLevelWin } from '../../utils/audio';
 import FactModal from '../../components/FactModal';
 import { DICTIONARY } from '../../data/dictionary';
 import { updateQuestProgress } from '../../utils/quests';
+
+const GEORGIAN_CHARS = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ';
+const GEORGIAN_LETTERS_SET = new Set(GEORGIAN_CHARS.split(''));
+
+const EN_TO_KA: Record<string, string> = {
+  a: 'ა', b: 'ბ', g: 'გ', d: 'დ', e: 'ე', v: 'ვ', z: 'ზ', t: 'თ', i: 'ი',
+  k: 'კ', l: 'ლ', m: 'მ', n: 'ნ', o: 'ო', p: 'პ', j: 'ჟ', r: 'რ', s: 'ს',
+  u: 'უ', f: 'ფ', q: 'ქ', y: 'ყ', c: 'ც', w: 'წ', x: 'ხ', h: 'ჰ',
+  R: 'ღ', S: 'შ', C: 'ჩ', Z: 'ძ', T: 'თ', W: 'ჭ', J: 'ჟ'
+};
 export default function GameScreen() {
   const { levelId } = useLocalSearchParams();
   const router = useRouter();
@@ -27,6 +37,12 @@ export default function GameScreen() {
   const [level, setLevel] = useState<CrosswordLevel>(allLevels[0]);
 
   useEffect(() => {
+    if (typeof levelId === 'string' && levelId.startsWith('daily-')) {
+      const dateStr = levelId.replace('daily-', '');
+      const dLevel = getDailyLevel(dateStr);
+      setLevel(dLevel);
+      return;
+    }
     const found = allLevels.find(l => l.id === levelId);
     if (found) {
       setLevel(found);
@@ -463,14 +479,36 @@ export default function GameScreen() {
       delete newInputs[keyStr];
       setUserInputs(newInputs);
     } else {
-      // Find previous cell
+      // Find previous cell within activeWord and clear it
       let prevRow = selectedCell.row;
       let prevCol = selectedCell.col;
       
-      if (selectedDirection === 'across' && prevCol > activeWord.col) {
-        setSelectedCell({ row: prevRow, col: prevCol - 1 });
-      } else if (selectedDirection === 'down' && prevRow > activeWord.row) {
-        setSelectedCell({ row: prevRow - 1, col: prevCol });
+      if (selectedDirection === 'across') {
+        for (let c = prevCol - 1; c >= activeWord.col; c--) {
+          if (!isCellLocked(prevRow, c)) {
+            setSelectedCell({ row: prevRow, col: c });
+            const prevKey = `${prevRow}-${c}`;
+            if (userInputs[prevKey]) {
+              const newInputs = { ...userInputs };
+              delete newInputs[prevKey];
+              setUserInputs(newInputs);
+            }
+            break;
+          }
+        }
+      } else {
+        for (let r = prevRow - 1; r >= activeWord.row; r--) {
+          if (!isCellLocked(r, prevCol)) {
+            setSelectedCell({ row: r, col: prevCol });
+            const prevKey = `${r}-${prevCol}`;
+            if (userInputs[prevKey]) {
+              const newInputs = { ...userInputs };
+              delete newInputs[prevKey];
+              setUserInputs(newInputs);
+            }
+            break;
+          }
+        }
       }
     }
   };
@@ -484,6 +522,67 @@ export default function GameScreen() {
     if (nextIndex < 0) nextIndex = level.words.length - 1;
     selectWord(level.words[nextIndex]);
   };
+
+  const isCellInLevel = (r: number, c: number) => {
+    return level.words.some(w => {
+      if (w.direction === 'across') return r === w.row && c >= w.col && c < w.col + w.word.length;
+      return c === w.col && r >= w.row && r < w.row + w.word.length;
+    });
+  };
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isWon) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        navigateClue(e.shiftKey ? -1 : 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (selectedCell) {
+          handleCellSelected(selectedCell.row, selectedCell.col);
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (selectedCell && isCellInLevel(selectedCell.row, selectedCell.col + 1)) {
+          handleCellSelected(selectedCell.row, selectedCell.col + 1);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (selectedCell && isCellInLevel(selectedCell.row, selectedCell.col - 1)) {
+          handleCellSelected(selectedCell.row, selectedCell.col - 1);
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (selectedCell && isCellInLevel(selectedCell.row + 1, selectedCell.col)) {
+          handleCellSelected(selectedCell.row + 1, selectedCell.col);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (selectedCell && isCellInLevel(selectedCell.row - 1, selectedCell.col)) {
+          handleCellSelected(selectedCell.row - 1, selectedCell.col);
+        }
+      } else {
+        const key = e.key;
+        if (GEORGIAN_LETTERS_SET.has(key)) {
+          e.preventDefault();
+          handleKeyPress(key);
+        } else if (EN_TO_KA[key]) {
+          e.preventDefault();
+          handleKeyPress(EN_TO_KA[key]);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isWon, selectedCell, handleBackspace, navigateClue, handleCellSelected, handleKeyPress, level]);
 
   const useHint = async () => {
     if (!selectedCell || !activeWord || isWon) return;
@@ -574,6 +673,22 @@ export default function GameScreen() {
     playCorrectWord();
     updateStats({ wordsGuessed: 1 });
     updateQuestProgress('words', 1);
+
+    const nextWord = level.words.find(w => {
+      if (w.id === activeWord.id) return false;
+      let r = w.row;
+      let c = w.col;
+      for (let i = 0; i < w.word.length; i++) {
+        if (!newInputs[`${r}-${c}`]) return true;
+        if (w.direction === 'across') c++; else r++;
+      }
+      return false;
+    });
+
+    if (nextWord) {
+      selectWord(nextWord);
+    }
+
     checkWinCondition(newInputs);
   };
 

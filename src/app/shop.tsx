@@ -5,17 +5,58 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useAppStore } from '../store/useAppStore';
 import { Themes, ThemeId } from '../theme';
-import { getCoins, setCoins as updateCoinsStorage } from '../utils/storage';
+import { getCoins, setCoins as updateCoinsStorage, getStreakFreezes, setStreakFreezes } from '../utils/storage';
 import * as Haptics from 'expo-haptics';
 
 export default function ShopScreen() {
   const router = useRouter();
   const { currentTheme, unlockedThemes, setTheme, unlockTheme } = useAppStore();
   const [coins, setCoins] = useState(0);
+  const [streakFreezes, setStreakFreezesCount] = useState(0);
 
   useEffect(() => {
     getCoins().then(c => setCoins(c));
+    getStreakFreezes().then(f => setStreakFreezesCount(f));
   }, []);
+
+  const handleBuyStreakFreeze = async () => {
+    const FREEZE_PRICE = 100;
+    if (streakFreezes >= 2) {
+      alert("თქვენ უკვე გაქვთ მაქსიმალური რაოდენობა (2 დამცავი)!");
+      return;
+    }
+    if (coins < FREEZE_PRICE) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      alert(`სერიის დამცავის საყიდლად გჭირდებათ ${FREEZE_PRICE} მონეტა.`);
+      return;
+    }
+
+    const buy = async () => {
+      const newCoins = coins - FREEZE_PRICE;
+      const newCount = streakFreezes + 1;
+      setCoins(newCoins);
+      setStreakFreezesCount(newCount);
+      await updateCoinsStorage(newCoins);
+      await setStreakFreezes(newCount);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      alert("გილოცავთ! სერიის დამცავი წარმატებით შეიძინეთ 🛡️");
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(`გსურთ შეიძინოთ სერიის დამცავი 100 მონეტად?`)) {
+        buy();
+      }
+    } else {
+      Alert.alert(
+        "სერიის დამცავი",
+        "გსურთ შეიძინოთ სერიის დამცავი 100 მონეტად? ის გადაარჩენს თქვენს სერიას, თუ თამაშს 1 დღე გამოტოვებთ.",
+        [
+          { text: "არა", style: "cancel" },
+          { text: "ყიდვა", onPress: buy }
+        ]
+      );
+    }
+  };
 
   const handleThemePress = async (themeId: ThemeId) => {
     const theme = Themes[themeId];
@@ -81,7 +122,27 @@ export default function ShopScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.sectionTitle, { color: activeColors.text }]}>🎨 ფერები და თემები</Text>
+        <Text style={[styles.sectionTitle, { color: activeColors.text }]}>🛡️ ბუსტერები და ინვენტარი</Text>
+        
+        <View style={[styles.itemCard, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
+          <View style={styles.itemIconBox}>
+            <Text style={{ fontSize: 30 }}>🛡️</Text>
+          </View>
+          <View style={styles.itemInfo}>
+            <Text style={[styles.itemName, { color: activeColors.text }]}>სერიის დამცავი (Streak Freeze)</Text>
+            <Text style={styles.itemDesc}>ავტომატურად გადაარჩენს შენს სერიას, თუ 1 დღეს გამოტოვებ!</Text>
+            <Text style={[styles.itemStock, { color: activeColors.primary }]}>მარაგში გაქვთ: {streakFreezes}/2</Text>
+          </View>
+          <TouchableOpacity 
+            style={[styles.buyBtn, { backgroundColor: streakFreezes >= 2 ? '#CED4DA' : '#40C057' }]}
+            onPress={handleBuyStreakFreeze}
+            disabled={streakFreezes >= 2}
+          >
+            <Text style={styles.buyBtnText}>{streakFreezes >= 2 ? 'სავსეა' : '100 💰'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={[styles.sectionTitle, { color: activeColors.text, marginTop: 25 }]}>🎨 ფერები და თემები</Text>
         
         <View style={styles.themesGrid}>
           {(Object.keys(Themes) as ThemeId[]).map(themeId => {
@@ -216,5 +277,52 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: 12,
+  },
+  itemCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 10,
+  },
+  itemIconBox: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#FFF4E6',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  itemInfo: {
+    flex: 1,
+    marginRight: 10,
+  },
+  itemName: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginBottom: 3,
+  },
+  itemDesc: {
+    fontSize: 12,
+    color: '#868E96',
+    marginBottom: 4,
+  },
+  itemStock: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  buyBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buyBtnText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 13,
   },
 });
