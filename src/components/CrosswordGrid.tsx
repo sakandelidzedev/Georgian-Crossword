@@ -10,6 +10,11 @@ interface Cell {
   col: number;
   isPartOfWord: boolean;
   number?: number;
+  numbers?: number[];
+  startsAcross?: boolean;
+  startsDown?: boolean;
+  acrossNumber?: number;
+  downNumber?: number;
 }
 
 interface CrosswordGridProps {
@@ -39,6 +44,7 @@ const CrosswordGrid = React.memo(({
   const popAnimation = useSharedValue(1);
   const { currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
+  const isDark = currentTheme === 'dark';
   const { width, height } = useWindowDimensions();
 
   useEffect(() => {
@@ -69,7 +75,7 @@ const CrosswordGrid = React.memo(({
     };
   });
 
-  // Generate grid structure
+  // Generate grid structure with start numbers and directions
   const grid = React.useMemo(() => {
     const newGrid: Cell[][] = Array(level.rows).fill(null).map((_, row) =>
       Array(level.cols).fill(null).map((_, col) => ({
@@ -83,8 +89,21 @@ const CrosswordGrid = React.memo(({
       let r = wordObj.row;
       let c = wordObj.col;
 
-      if (newGrid[r] && newGrid[r][c] && !newGrid[r][c].number) {
-        newGrid[r][c].number = wordObj.number;
+      if (newGrid[r] && newGrid[r][c]) {
+        const cell = newGrid[r][c];
+        if (!cell.numbers) cell.numbers = [];
+        if (!cell.numbers.includes(wordObj.number)) {
+          cell.numbers.push(wordObj.number);
+        }
+        cell.number = cell.numbers[0];
+
+        if (wordObj.direction === 'across') {
+          cell.startsAcross = true;
+          cell.acrossNumber = wordObj.number;
+        } else {
+          cell.startsDown = true;
+          cell.downNumber = wordObj.number;
+        }
       }
 
       for (let i = 0; i < wordObj.word.length; i++) {
@@ -97,6 +116,62 @@ const CrosswordGrid = React.memo(({
     });
 
     return newGrid;
+  }, [level]);
+
+  // Pre-calculate boundary barriers between contiguous collinear words or adjacent word boundaries
+  const { barrierRight, barrierBottom } = React.useMemo(() => {
+    const bRight = new Set<string>();
+    const bBottom = new Set<string>();
+
+    const acrossMap = new Map<string, string>(); // cellKey -> wordId
+    const downMap = new Map<string, string>();   // cellKey -> wordId
+    const wordCells = new Set<string>();
+
+    level.words.forEach(w => {
+      let r = w.row;
+      let c = w.col;
+      for (let i = 0; i < w.word.length; i++) {
+        const key = `${r}-${c}`;
+        wordCells.add(key);
+        if (w.direction === 'across') {
+          acrossMap.set(key, w.id);
+          c++;
+        } else {
+          downMap.set(key, w.id);
+          r++;
+        }
+      }
+    });
+
+    wordCells.forEach(cellKey => {
+      const [rStr, cStr] = cellKey.split('-');
+      const r = parseInt(rStr, 10);
+      const c = parseInt(cStr, 10);
+
+      // Check right neighbor
+      const nextRightKey = `${r}-${c + 1}`;
+      if (wordCells.has(nextRightKey)) {
+        const w1 = acrossMap.get(cellKey);
+        const w2 = acrossMap.get(nextRightKey);
+        // If either is in an across word, but they are not the same across word
+        if ((w1 || w2) && w1 !== w2) {
+          bRight.add(cellKey);
+        }
+      }
+
+      // Check bottom neighbor
+      const nextBottomKey = `${r + 1}-${c}`;
+      if (wordCells.has(nextBottomKey)) {
+        const w1 = downMap.get(cellKey);
+        const w2 = downMap.get(nextBottomKey);
+        // If either is in a down word, but they are not the same down word
+        if ((w1 || w2) && w1 !== w2) {
+          bBottom.add(cellKey);
+        }
+      }
+    });
+
+    return { barrierRight: bRight, barrierBottom: bBottom };
   }, [level]);
 
   // Pre-calculate active word cell coordinates in O(1) set
@@ -138,17 +213,37 @@ const CrosswordGrid = React.memo(({
     return cells;
   }, [level, completedWords]);
 
-  const getCellStyles = (cell: Cell, isError: boolean, isCompleted: boolean, isActiveWord: boolean) => {
+  const getCellStyles = (
+    cell: Cell,
+    isError: boolean,
+    isCompleted: boolean,
+    isActiveWord: boolean,
+    hasRightBarrier: boolean,
+    hasBottomBarrier: boolean
+  ) => {
     if (!cell.isPartOfWord) return styles.emptyCell;
     const isSelected = selectedCell?.row === cell.row && selectedCell?.col === cell.col;
+
+    const barrierColor = isDark ? '#F1F3F5' : '#212529';
+    const barrierSize = Math.max(3, Math.min(Math.round(cellSize * 0.12), 4));
 
     return [
       styles.cell,
       { backgroundColor: theme.cellBackground, borderColor: theme.cellBorder },
       isCompleted && { backgroundColor: theme.cellCompleted, borderColor: theme.primary },
       isActiveWord && !isCompleted && { backgroundColor: theme.cellActive },
-      isSelected && { backgroundColor: '#FFF3BF', borderColor: '#FCC419', borderWidth: 2, zIndex: 1 },
-      isError && { backgroundColor: '#FFF5F5', borderColor: '#FA5252', borderWidth: 2, zIndex: 2 }
+      hasRightBarrier && {
+        borderRightWidth: barrierSize,
+        borderRightColor: barrierColor,
+        zIndex: 2,
+      },
+      hasBottomBarrier && {
+        borderBottomWidth: barrierSize,
+        borderBottomColor: barrierColor,
+        zIndex: 2,
+      },
+      isSelected && { backgroundColor: '#FFF3BF', borderColor: '#FCC419', borderWidth: 2, zIndex: 5 },
+      isError && { backgroundColor: '#FFF5F5', borderColor: '#FA5252', borderWidth: 2, zIndex: 6 }
     ];
   };
 
@@ -179,13 +274,19 @@ const CrosswordGrid = React.memo(({
             const isError = errorCells.has(keyStr);
             const isCompleted = completedCells.has(keyStr);
             const isActiveWord = activeWordCells.has(keyStr);
+            const hasRightBarrier = barrierRight.has(keyStr);
+            const hasBottomBarrier = barrierBottom.has(keyStr);
+            const isDualStart = Boolean(cell.startsAcross && cell.startsDown);
+            const numberText = cell.acrossNumber && cell.downNumber && cell.acrossNumber !== cell.downNumber
+              ? `${cell.acrossNumber}/${cell.downNumber}`
+              : (cell.number || cell.acrossNumber || cell.downNumber);
 
             return (
               <TouchableOpacity
                 key={keyStr}
                 style={[
                   { width: cellSize, height: cellSize },
-                  getCellStyles(cell, isError, isCompleted, isActiveWord)
+                  getCellStyles(cell, isError, isCompleted, isActiveWord, hasRightBarrier, hasBottomBarrier)
                 ]}
                 activeOpacity={cell.isPartOfWord ? 0.7 : 1}
                 onPress={() => {
@@ -194,8 +295,33 @@ const CrosswordGrid = React.memo(({
                   }
                 }}
               >
-                {cell.number && cell.isPartOfWord && (
-                  <Text style={[styles.cellNumber, { color: theme.cellText, fontSize: Math.max(8, cellSize * 0.25) }, isCompleted && { color: theme.primary }]}>{cell.number}</Text>
+                {cell.isPartOfWord && Boolean(numberText) && (
+                  <View style={styles.numberBadgeRow}>
+                    <Text
+                      style={[
+                        styles.cellNumber,
+                        {
+                          color: isCompleted ? theme.primary : theme.cellText,
+                          fontSize: Math.max(7, Math.min(cellSize * 0.26, 11))
+                        }
+                      ]}
+                    >
+                      {numberText}
+                    </Text>
+                    {isDualStart && (
+                      <Text
+                        style={[
+                          styles.dualIndicator,
+                          {
+                            fontSize: Math.max(7, Math.min(cellSize * 0.22, 10)),
+                            color: isCompleted ? theme.primary : (isDark ? '#74C0FC' : '#1C7ED6')
+                          }
+                        ]}
+                      >
+                        ⇄
+                      </Text>
+                    )}
+                  </View>
                 )}
                 {cell.isPartOfWord && (
                   <Text style={[
@@ -281,12 +407,21 @@ const styles = StyleSheet.create({
   completedText: {
     color: '#2B8A3E',
   },
-  cellNumber: {
+  numberBadgeRow: {
     position: 'absolute',
-    top: 2,
-    left: 4,
-    fontSize: 10,
+    top: 1,
+    left: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 1,
+    zIndex: 4,
+  },
+  cellNumber: {
+    fontWeight: '700',
     color: '#495057',
-    fontWeight: '600',
+  },
+  dualIndicator: {
+    fontWeight: '800',
+    marginLeft: 1,
   },
 });
