@@ -550,3 +550,31 @@ export const setSkipPasses = async (count: number): Promise<void> => {
   }
 };
 
+// Heritage Collectible Cards
+const UNLOCKED_CARDS_KEY = '@crossword_unlocked_cards_v1';
+
+export const getUnlockedCards = async (): Promise<string[]> => {
+  try {
+    const val = await AsyncStorage.getItem(UNLOCKED_CARDS_KEY);
+    // Starter cards: 'card-qvevri' and 'card-vardzia' are unlocked by default for new players
+    return val ? JSON.parse(val) : ['card-qvevri', 'card-vardzia'];
+  } catch (e) {
+    return ['card-qvevri', 'card-vardzia'];
+  }
+};
+
+export const unlockCard = async (cardId: string): Promise<boolean> => {
+  try {
+    const unlocked = await getUnlockedCards();
+    if (!unlocked.includes(cardId)) {
+      unlocked.push(cardId);
+      await AsyncStorage.setItem(UNLOCKED_CARDS_KEY, JSON.stringify(unlocked));
+      return true; // Newly unlocked
+    }
+    return false; // Already had it
+  } catch (e) {
+    console.error('Error unlocking card', e);
+    return false;
+  }
+};
+

@@ -384,6 +384,57 @@ export default function LevelSelection() {
           </TouchableOpacity>
         </View>
 
+        {/* 1. MINI CROSSWORD */}
+        <View style={[styles.dailyCard, { backgroundColor: '#1098AD', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⚡ 5x5 მინი კროსვორდი</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              სწრაფი 1-წუთიანი კროსვორდი წამზომითა და რეკორდებით
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.dailyBtn}
+            onPress={() => router.push('/mini')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.dailyBtnText}>თამაში</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* 3. WORD MARATHON */}
+        <View style={[styles.dailyCard, { backgroundColor: '#D9480F', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⏱️ სიტყვების მარათონი</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              გამოიცანი სიტყვები დროში (+5წმ ყოველ სიტყვაზე!)
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.dailyBtn}
+            onPress={() => router.push('/marathon')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.dailyBtnText}>თამაში</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* 4. HERITAGE ALBUM */}
+        <View style={[styles.dailyCard, { backgroundColor: '#4C6EF5', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
+          <View style={styles.dailyInfo}>
+            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🎴 საქართველოს საგანძური</Text>
+            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
+              შეაგროვე 24 კოლექციური ბარათი და ისტორიული ფაქტი
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.dailyBtn}
+            onPress={() => router.push('/album')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.dailyBtnText}>ალბომი</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* DAILY ARCHIVE BUTTON */}
         <TouchableOpacity 
           style={[styles.archiveBtn, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}
