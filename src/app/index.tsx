@@ -20,6 +20,52 @@ import { showAlert } from '../utils/alert';
 import WordOfTheDayModal from '../components/WordOfTheDayModal';
 import { getWordOfTheDay } from '../data/wordOfTheDay';
 
+interface LevelButtonProps {
+  levelId: string;
+  levelNumber: number;
+  isUnlocked: boolean;
+  stars: number;
+  activeColors: any;
+  onPress: (levelId: string) => void;
+}
+
+const LevelButton = React.memo(({
+  levelId,
+  levelNumber,
+  isUnlocked,
+  stars,
+  activeColors,
+  onPress,
+}: LevelButtonProps) => {
+  return (
+    <TouchableOpacity
+      style={[
+        styles.levelNode,
+        isUnlocked ? styles.unlockedNode : styles.lockedNode,
+        { backgroundColor: isUnlocked ? activeColors.cellBackground : activeColors.headerBackground },
+        { borderColor: activeColors.cellBorder }
+      ]}
+      activeOpacity={isUnlocked ? 0.7 : 1}
+      onPress={() => {
+        if (isUnlocked) onPress(levelId);
+      }}
+    >
+      {isUnlocked ? (
+        <>
+          <Text style={[styles.levelNumber, { color: activeColors.text }]}>{levelNumber}</Text>
+          <View style={styles.starsContainer}>
+            <Text style={[styles.star, { color: stars >= 1 ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
+            <Text style={[styles.star, { color: stars >= 2 ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
+            <Text style={[styles.star, { color: stars >= 3 ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
+          </View>
+        </>
+      ) : (
+        <Text style={styles.lockedIcon}>🔒</Text>
+      )}
+    </TouchableOpacity>
+  );
+});
+
 export default function LevelSelection() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -33,6 +79,12 @@ export default function LevelSelection() {
   const [showArchiveModal, setShowArchiveModal] = useState<boolean>(false);
   const [showWotdModal, setShowWotdModal] = useState<boolean>(false);
   const todayWotd = React.useMemo(() => getWordOfTheDay(), []);
+  const dailyLevel = React.useMemo(() => getDailyLevel(), []);
+  const unlockedSet = React.useMemo(() => new Set(unlockedLevels), [unlockedLevels]);
+
+  const handleSelectLevel = useCallback((levelId: string) => {
+    router.push(`/game/${levelId}`);
+  }, [router]);
 
   const totalStars = React.useMemo(() => {
     return Object.values(levelStars).reduce((sum, val) => sum + val, 0);
@@ -250,19 +302,18 @@ export default function LevelSelection() {
           <View style={styles.dailyInfo}>
             <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⭐ დღის კროსვორდი</Text>
             <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              {levelStars[getDailyLevel().id] ? 'დღეს უკვე შეასრულეთ!' : 'გაიარე და მიიღე 50 მონეტა'}
+              {levelStars[dailyLevel.id] ? 'დღეს უკვე შეასრულეთ!' : 'გაიარე და მიიღე 50 მონეტა'}
             </Text>
           </View>
           <TouchableOpacity 
-            style={[styles.dailyBtn, levelStars[getDailyLevel().id] ? styles.dailyBtnCompleted : null]}
+            style={[styles.dailyBtn, levelStars[dailyLevel.id] ? styles.dailyBtnCompleted : null]}
             onPress={() => {
-              const daily = getDailyLevel();
-              router.push(`/game/${daily.id}`);
+              router.push(`/game/${dailyLevel.id}`);
             }}
             activeOpacity={0.7}
           >
             <Text style={styles.dailyBtnText}>
-              {levelStars[getDailyLevel().id] ? 'ნახვა ✓' : 'თამაში'}
+              {levelStars[dailyLevel.id] ? 'ნახვა ✓' : 'თამაში'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -357,39 +408,17 @@ export default function LevelSelection() {
             </View>
 
             <View style={styles.grid}>
-              {category.levels.map((level, index) => {
-                const isUnlocked = unlockedLevels.includes(level.id);
-                const stars = levelStars[level.id] || 0;
-
-                return (
-                  <TouchableOpacity
-                    key={level.id}
-                    style={[
-                      styles.levelNode, 
-                      isUnlocked ? styles.unlockedNode : styles.lockedNode,
-                      { backgroundColor: isUnlocked ? activeColors.cellBackground : activeColors.headerBackground },
-                      { borderColor: activeColors.cellBorder }
-                    ]}
-                    activeOpacity={isUnlocked ? 0.7 : 1}
-                    onPress={() => {
-                      if (isUnlocked) router.push(`/game/${level.id}`);
-                    }}
-                  >
-                    {isUnlocked ? (
-                      <>
-                        <Text style={[styles.levelNumber, { color: activeColors.text }]}>{level.levelNumber}</Text>
-                        <View style={styles.starsContainer}>
-                          {[1, 2, 3].map(i => (
-                            <Text key={i} style={[styles.star, { color: i <= stars ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
-                          ))}
-                        </View>
-                      </>
-                    ) : (
-                      <Text style={styles.lockedIcon}>🔒</Text>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
+              {category.levels.map((level) => (
+                <LevelButton
+                  key={level.id}
+                  levelId={level.id}
+                  levelNumber={level.levelNumber}
+                  isUnlocked={unlockedSet.has(level.id)}
+                  stars={levelStars[level.id] || 0}
+                  activeColors={activeColors}
+                  onPress={handleSelectLevel}
+                />
+              ))}
             </View>
           </View>
         ))}

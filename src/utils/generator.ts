@@ -1,6 +1,5 @@
 import { CrosswordLevel, CrosswordWord } from '../data/crosswords';
 import { DICTIONARY, DictionaryWord } from '../data/dictionary';
-import generatedData from '../data/generatedLevels.json';
 
 interface PlacedWord {
   wordStr: string;
@@ -33,8 +32,26 @@ function isValidPlacement(
   startRow: number,
   startCol: number,
   direction: 'across' | 'down',
-  grid: Map<string, string>
+  grid: Map<string, string>,
+  placedWords: PlacedWord[]
 ): boolean {
+  const wordLen = word.length;
+  const endRow = direction === 'down' ? startRow + wordLen - 1 : startRow;
+  const endCol = direction === 'across' ? startCol + wordLen - 1 : startCol;
+
+  // Prevent parallel touching or collinear overlapping words in the same line
+  for (const pw of placedWords) {
+    if (pw.direction === direction) {
+      if (direction === 'across' && pw.row === startRow) {
+        const pwEndCol = pw.col + pw.wordStr.length - 1;
+        if (!(endCol < pw.col - 1 || startCol > pwEndCol + 1)) return false;
+      } else if (direction === 'down' && pw.col === startCol) {
+        const pwEndRow = pw.row + pw.wordStr.length - 1;
+        if (!(endRow < pw.row - 1 || startRow > pwEndRow + 1)) return false;
+      }
+    }
+  }
+
   for (let i = 0; i < word.length; i++) {
     const r = direction === 'across' ? startRow : startRow + i;
     const c = direction === 'across' ? startCol + i : startCol;
@@ -114,7 +131,7 @@ export function generateCrossword(levelId: string, seedString: string): Crosswor
               const newRow = placed.direction === 'across' ? placed.row - k : placed.row + j;
               const newCol = placed.direction === 'across' ? placed.col + j : placed.col - k;
 
-              if (isValidPlacement(current.word, newRow, newCol, newDir, grid)) {
+              if (isValidPlacement(current.word, newRow, newCol, newDir, grid, placedWords)) {
                 if (!bestPlacement) {
                   bestPlacement = {
                     wordStr: current.word,
@@ -156,9 +173,28 @@ export function generateCrossword(levelId: string, seedString: string): Crosswor
         if (endCol > maxCol) maxCol = endCol;
       });
 
-      const finalWords: CrosswordWord[] = placedWords.map((pw, index) => {
+      // Sort in reading order for standard crossword numbering
+      placedWords.sort((a, b) => {
+        if (a.row !== b.row) return a.row - b.row;
+        return a.col - b.col;
+      });
+
+      let currentNumber = 1;
+      const startCellNumbers: Record<string, number> = {};
+
+      const finalWords: CrosswordWord[] = placedWords.map(pw => {
         const normRow = pw.row - minRow;
         const normCol = pw.col - minCol;
+        const key = `${normRow}-${normCol}`;
+
+        let num: number;
+        if (startCellNumbers[key]) {
+          num = startCellNumbers[key];
+        } else {
+          num = currentNumber++;
+          startCellNumbers[key] = num;
+        }
+
         return {
           id: `${normRow}-${normCol}-${pw.direction}`,
           word: pw.wordStr,
@@ -166,7 +202,7 @@ export function generateCrossword(levelId: string, seedString: string): Crosswor
           row: normRow,
           col: normCol,
           direction: pw.direction,
-          number: index + 1
+          number: num
         };
       });
 

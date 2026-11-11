@@ -17,6 +17,112 @@ interface Cell {
   downNumber?: number;
 }
 
+interface GridCellProps {
+  cell: Cell;
+  value: string;
+  isError: boolean;
+  isCompleted: boolean;
+  isActiveWord: boolean;
+  isSelected: boolean;
+  hasRightBarrier: boolean;
+  hasBottomBarrier: boolean;
+  cellSize: number;
+  theme: any;
+  isDark: boolean;
+  onPress: (row: number, col: number) => void;
+}
+
+const GridCell = React.memo(({
+  cell,
+  value,
+  isError,
+  isCompleted,
+  isActiveWord,
+  isSelected,
+  hasRightBarrier,
+  hasBottomBarrier,
+  cellSize,
+  theme,
+  isDark,
+  onPress,
+}: GridCellProps) => {
+  if (!cell.isPartOfWord) {
+    return <View style={[{ width: cellSize, height: cellSize }, styles.emptyCell]} />;
+  }
+
+  const barrierColor = isDark ? '#F1F3F5' : '#212529';
+  const barrierSize = Math.max(3, Math.min(Math.round(cellSize * 0.12), 4));
+
+  const isDualStart = Boolean(cell.startsAcross && cell.startsDown);
+  const numberText = cell.acrossNumber && cell.downNumber && cell.acrossNumber !== cell.downNumber
+    ? `${cell.acrossNumber}/${cell.downNumber}`
+    : (cell.number || cell.acrossNumber || cell.downNumber);
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.cell,
+        { width: cellSize, height: cellSize, backgroundColor: theme.cellBackground, borderColor: theme.cellBorder },
+        isCompleted && { backgroundColor: theme.cellCompleted, borderColor: theme.primary },
+        isActiveWord && !isCompleted && { backgroundColor: theme.cellActive },
+        hasRightBarrier && {
+          borderRightWidth: barrierSize,
+          borderRightColor: barrierColor,
+          zIndex: 2,
+        },
+        hasBottomBarrier && {
+          borderBottomWidth: barrierSize,
+          borderBottomColor: barrierColor,
+          zIndex: 2,
+        },
+        isSelected && { backgroundColor: '#FFF3BF', borderColor: '#FCC419', borderWidth: 2, zIndex: 5 },
+        isError && { backgroundColor: '#FFF5F5', borderColor: '#FA5252', borderWidth: 2, zIndex: 6 }
+      ]}
+      activeOpacity={0.7}
+      onPress={() => onPress(cell.row, cell.col)}
+    >
+      {Boolean(numberText) && (
+        <View style={styles.numberBadgeRow}>
+          <Text
+            style={[
+              styles.cellNumber,
+              {
+                color: isCompleted ? theme.primary : theme.cellText,
+                fontSize: Math.max(7, Math.min(cellSize * 0.26, 11))
+              }
+            ]}
+          >
+            {numberText}
+          </Text>
+          {isDualStart && (
+            <Text
+              style={[
+                styles.dualIndicator,
+                {
+                  fontSize: Math.max(7, Math.min(cellSize * 0.22, 10)),
+                  color: isCompleted ? theme.primary : (isDark ? '#74C0FC' : '#1C7ED6')
+                }
+              ]}
+            >
+              ⇄
+            </Text>
+          )}
+        </View>
+      )}
+      <Text
+        style={[
+          styles.cellText,
+          { color: theme.cellText, fontSize: Math.max(10, cellSize * 0.55) },
+          isCompleted && { color: theme.primary },
+          isError && styles.errorText
+        ]}
+      >
+        {value}
+      </Text>
+    </TouchableOpacity>
+  );
+});
+
 interface CrosswordGridProps {
   level: CrosswordLevel;
   userInputs: Record<string, string>;
@@ -213,40 +319,6 @@ const CrosswordGrid = React.memo(({
     return cells;
   }, [level, completedWords]);
 
-  const getCellStyles = (
-    cell: Cell,
-    isError: boolean,
-    isCompleted: boolean,
-    isActiveWord: boolean,
-    hasRightBarrier: boolean,
-    hasBottomBarrier: boolean
-  ) => {
-    if (!cell.isPartOfWord) return styles.emptyCell;
-    const isSelected = selectedCell?.row === cell.row && selectedCell?.col === cell.col;
-
-    const barrierColor = isDark ? '#F1F3F5' : '#212529';
-    const barrierSize = Math.max(3, Math.min(Math.round(cellSize * 0.12), 4));
-
-    return [
-      styles.cell,
-      { backgroundColor: theme.cellBackground, borderColor: theme.cellBorder },
-      isCompleted && { backgroundColor: theme.cellCompleted, borderColor: theme.primary },
-      isActiveWord && !isCompleted && { backgroundColor: theme.cellActive },
-      hasRightBarrier && {
-        borderRightWidth: barrierSize,
-        borderRightColor: barrierColor,
-        zIndex: 2,
-      },
-      hasBottomBarrier && {
-        borderBottomWidth: barrierSize,
-        borderBottomColor: barrierColor,
-        zIndex: 2,
-      },
-      isSelected && { backgroundColor: '#FFF3BF', borderColor: '#FCC419', borderWidth: 2, zIndex: 5 },
-      isError && { backgroundColor: '#FFF5F5', borderColor: '#FA5252', borderWidth: 2, zIndex: 6 }
-    ];
-  };
-
   const getCellSize = () => {
     const maxCols = level.cols;
     const maxRows = level.rows;
@@ -268,72 +340,24 @@ const CrosswordGrid = React.memo(({
     <Animated.View style={[styles.container, animatedGridStyle, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}>
       {grid.map((row, rowIndex) => (
         <View key={`row-${rowIndex}`} style={styles.row}>
-          {row.map((cell, colIndex) => {
+          {row.map((cell) => {
             const keyStr = `${cell.row}-${cell.col}`;
-            const value = userInputs[keyStr] || '';
-            const isError = errorCells.has(keyStr);
-            const isCompleted = completedCells.has(keyStr);
-            const isActiveWord = activeWordCells.has(keyStr);
-            const hasRightBarrier = barrierRight.has(keyStr);
-            const hasBottomBarrier = barrierBottom.has(keyStr);
-            const isDualStart = Boolean(cell.startsAcross && cell.startsDown);
-            const numberText = cell.acrossNumber && cell.downNumber && cell.acrossNumber !== cell.downNumber
-              ? `${cell.acrossNumber}/${cell.downNumber}`
-              : (cell.number || cell.acrossNumber || cell.downNumber);
-
             return (
-              <TouchableOpacity
+              <GridCell
                 key={keyStr}
-                style={[
-                  { width: cellSize, height: cellSize },
-                  getCellStyles(cell, isError, isCompleted, isActiveWord, hasRightBarrier, hasBottomBarrier)
-                ]}
-                activeOpacity={cell.isPartOfWord ? 0.7 : 1}
-                onPress={() => {
-                  if (cell.isPartOfWord) {
-                    onCellSelected(cell.row, cell.col);
-                  }
-                }}
-              >
-                {cell.isPartOfWord && Boolean(numberText) && (
-                  <View style={styles.numberBadgeRow}>
-                    <Text
-                      style={[
-                        styles.cellNumber,
-                        {
-                          color: isCompleted ? theme.primary : theme.cellText,
-                          fontSize: Math.max(7, Math.min(cellSize * 0.26, 11))
-                        }
-                      ]}
-                    >
-                      {numberText}
-                    </Text>
-                    {isDualStart && (
-                      <Text
-                        style={[
-                          styles.dualIndicator,
-                          {
-                            fontSize: Math.max(7, Math.min(cellSize * 0.22, 10)),
-                            color: isCompleted ? theme.primary : (isDark ? '#74C0FC' : '#1C7ED6')
-                          }
-                        ]}
-                      >
-                        ⇄
-                      </Text>
-                    )}
-                  </View>
-                )}
-                {cell.isPartOfWord && (
-                  <Text style={[
-                    styles.cellText,
-                    { color: theme.cellText, fontSize: Math.max(10, cellSize * 0.55) },
-                    isCompleted && { color: theme.primary },
-                    isError && styles.errorText
-                  ]}>
-                    {value}
-                  </Text>
-                )}
-              </TouchableOpacity>
+                cell={cell}
+                value={userInputs[keyStr] || ''}
+                isError={errorCells.has(keyStr)}
+                isCompleted={completedCells.has(keyStr)}
+                isActiveWord={activeWordCells.has(keyStr)}
+                isSelected={selectedCell?.row === cell.row && selectedCell?.col === cell.col}
+                hasRightBarrier={barrierRight.has(keyStr)}
+                hasBottomBarrier={barrierBottom.has(keyStr)}
+                cellSize={cellSize}
+                theme={theme}
+                isDark={isDark}
+                onPress={onCellSelected}
+              />
             );
           })}
         </View>

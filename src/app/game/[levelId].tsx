@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Share, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import CrosswordGrid from '../../components/CrosswordGrid';
 import Keyboard from '../../components/Keyboard';
-import { getAllLevels, getDailyLevel, CrosswordWord, CrosswordLevel } from '../../data/crosswords';
+import { getAllLevels, getDailyLevel, getLevelById, CrosswordWord, CrosswordLevel } from '../../data/crosswords';
 import { unlockLevel, saveLevelStars, getCoins, setCoins as updateCoinsStorage, getLevelStars, getSavedBoardState, saveBoardState, getSavedTime, saveTime, updateStats } from '../../utils/storage';
 import { useAppStore } from '../../store/useAppStore';
 import { Themes } from '../../theme';
@@ -34,24 +34,30 @@ export default function GameScreen() {
   const { currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
   
-  const allLevels = useMemo(() => [...getAllLevels(), getDailyLevel()], []);
+  const allLevels = useMemo(() => getAllLevels(), []);
   
-  const [level, setLevel] = useState<CrosswordLevel>(allLevels[0]);
+  const [level, setLevel] = useState<CrosswordLevel>(() => {
+    if (typeof levelId === 'string') {
+      if (levelId.startsWith('daily-')) {
+        const dateStr = levelId.replace('daily-', '');
+        return getDailyLevel(dateStr);
+      }
+      return getLevelById(levelId) || allLevels[0];
+    }
+    return allLevels[0];
+  });
 
   useEffect(() => {
-    if (typeof levelId === 'string' && levelId.startsWith('daily-')) {
-      const dateStr = levelId.replace('daily-', '');
-      const dLevel = getDailyLevel(dateStr);
-      setLevel(dLevel);
-      return;
+    if (typeof levelId === 'string') {
+      if (levelId.startsWith('daily-')) {
+        const dateStr = levelId.replace('daily-', '');
+        setLevel(getDailyLevel(dateStr));
+      } else {
+        const found = getLevelById(levelId);
+        if (found) setLevel(found);
+      }
     }
-    const found = allLevels.find(l => l.id === levelId);
-    if (found) {
-      setLevel(found);
-    } else {
-      setLevel(allLevels[0]);
-    }
-  }, [levelId, allLevels]);
+  }, [levelId]);
 
   const [userInputs, setUserInputs] = useState<Record<string, string>>({});
   const [selectedCell, setSelectedCell] = useState<{ row: number, col: number } | null>(null);
@@ -188,10 +194,18 @@ export default function GameScreen() {
     };
   }, [level]);
 
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     if (loadedLevelIdRef.current === level.id) {
-      saveBoardState(level.id, userInputs);
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = setTimeout(() => {
+        saveBoardState(level.id, userInputs);
+      }, 300);
     }
+    return () => {
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    };
   }, [userInputs, level.id]);
 
   useEffect(() => {
@@ -200,16 +214,19 @@ export default function GameScreen() {
     }
   }, [timeSeconds, level.id]);
 
-  const isCellLocked = (r: number, c: number) => {
-    const wordsAtCell = level.words.filter(w => {
-      if (w.direction === 'across') {
-        return r === w.row && c >= w.col && c < w.col + w.word.length;
-      } else {
-        return c === w.col && r >= w.row && r < w.row + w.word.length;
+  const isCellLocked = useCallback((r: number, c: number) => {
+    if (!completedWords || completedWords.size === 0) return false;
+    for (const w of level.words) {
+      if (completedWords.has(w.id)) {
+        if (w.direction === 'across') {
+          if (r === w.row && c >= w.col && c < w.col + w.word.length) return true;
+        } else {
+          if (c === w.col && r >= w.row && r < w.row + w.word.length) return true;
+        }
       }
-    });
-    return wordsAtCell.some(w => completedWords.has(w.id));
-  };
+    }
+    return false;
+  }, [completedWords, level.words]);
 
   const selectWord = (word: CrosswordWord) => {
     setActiveWord(word);
@@ -275,11 +292,17 @@ export default function GameScreen() {
     return 1;
   };
 
-  const handleWin = async () => {
+  const handleWin = useCallback(async () => {
     setIsWon(true);
     playLevelWin();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (timerRef.current) clearInterval(timerRef.current);
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+    }
+    saveBoardState(level.id, userInputs);
     
     const stars = calculateStars(timeSeconds);
     const currentIndex = allLevels.findIndex(l => l.id === level.id);
@@ -329,13 +352,6 @@ export default function GameScreen() {
       await unlockLevel(nextLevelId);
     }
     
-    const allStars = await getLevelStars();
-    const completedCount = Object.keys(allStars).length;
-    let title = '';
-    if (completedCount === 10) title = '🧠 მოაზროვნე';
-    else if (completedCount === 50) title = '🦉 გენიოსი';
-    else if (completedCount === 100) title = '👑 მეფე';
-
     setWinData({ 
       stars, 
       coins: coinReward, 
@@ -344,9 +360,9 @@ export default function GameScreen() {
       title: titleEarned 
     });
     setShowWinModal(true);
-  };
+  }, [level.id, userInputs, timeSeconds, allLevels, coins]);
 
-  const checkWinCondition = (newInputs: Record<string, string>) => {
+  const checkWinCondition = useCallback((newInputs: Record<string, string>) => {
     let allCorrect = true;
     for (const word of level.words) {
       let r = word.row;
@@ -364,9 +380,9 @@ export default function GameScreen() {
     if (allCorrect) {
       handleWin();
     }
-  };
+  }, [level.words, handleWin]);
 
-  const handleKeyPress = (key: string) => {
+  const handleKeyPress = useCallback((key: string) => {
     if (!selectedCell || !activeWord || isWon) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (errorCells.size > 0) setErrorCells(new Set());
@@ -486,9 +502,9 @@ export default function GameScreen() {
     if (!locked) {
       checkWinCondition(newInputs);
     }
-  };
+  }, [selectedCell, activeWord, isWon, errorCells, isCellLocked, userInputs, selectedDirection, level.words, checkWinCondition]);
 
-  const handleBackspace = () => {
+  const handleBackspace = useCallback(() => {
     if (!selectedCell || !activeWord || isWon) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (errorCells.size > 0) setErrorCells(new Set());
@@ -533,9 +549,9 @@ export default function GameScreen() {
         }
       }
     }
-  };
+  }, [selectedCell, activeWord, isWon, errorCells, isCellLocked, userInputs, selectedDirection]);
 
-  const navigateClue = (direction: 1 | -1) => {
+  const navigateClue = useCallback((direction: 1 | -1) => {
     if (!activeWord || isWon) return;
     if (errorCells.size > 0) setErrorCells(new Set());
     const currentIndex = level.words.findIndex(w => w.id === activeWord.id);
@@ -543,7 +559,7 @@ export default function GameScreen() {
     if (nextIndex >= level.words.length) nextIndex = 0;
     if (nextIndex < 0) nextIndex = level.words.length - 1;
     selectWord(level.words[nextIndex]);
-  };
+  }, [activeWord, isWon, errorCells, level.words]);
 
   const isCellInLevel = (r: number, c: number) => {
     return level.words.some(w => {
