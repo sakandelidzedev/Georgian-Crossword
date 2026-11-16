@@ -205,7 +205,11 @@ export default function MarathonScreen() {
 
       {/* HEADER */}
       <View style={[styles.header, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
+        <TouchableOpacity 
+          style={styles.backBtn} 
+          onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }} 
+          activeOpacity={0.7}
+        >
           <Text style={[styles.backBtnText, { color: theme.text }]}>← მენიუ</Text>
         </TouchableOpacity>
 
@@ -360,7 +364,7 @@ export default function MarathonScreen() {
             <View style={styles.modalBtnRow}>
               <TouchableOpacity
                 style={[styles.modalBtn, { backgroundColor: theme.cellActive }]}
-                onPress={() => router.back()}
+                onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}
               >
                 <Text style={[styles.modalBtnText, { color: theme.primary }]}>მენიუ</Text>
               </TouchableOpacity>

@@ -193,7 +193,7 @@ export default function WordSearchScreen() {
 
       {/* Header */}
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backButton} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
           <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
         </TouchableOpacity>
 

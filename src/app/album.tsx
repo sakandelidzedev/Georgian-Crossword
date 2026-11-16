@@ -110,7 +110,11 @@ export default function AlbumScreen() {
 
       {/* HEADER */}
       <View style={[styles.header, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
+        <TouchableOpacity 
+          style={styles.backBtn} 
+          onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }} 
+          activeOpacity={0.7}
+        >
           <Text style={[styles.backBtnText, { color: theme.text }]}>← მენიუ</Text>
         </TouchableOpacity>
 
