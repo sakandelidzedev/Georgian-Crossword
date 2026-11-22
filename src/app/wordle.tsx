@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Dimensions, Share, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, useWindowDimensions, Share, Platform, ScrollView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { getDailyWordleWord } from '../data/wordleWords';
 import { DICTIONARY } from '../data/dictionary';
 import { getWordleState, saveWordleState, getWordleStats, updateWordleStats, WordleStats, getCoins, setCoins as updateCoinsStorage, updateStats } from '../utils/storage';
@@ -36,6 +36,10 @@ const KEYBOARD_ROWS = [
 export default function WordleScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const effectiveKbWidth = Math.min(windowWidth, 480);
+  const keyWidth = Math.floor((effectiveKbWidth - 16) / 10 - 3);
+  const tileWidth = Math.min(Math.floor((effectiveKbWidth - 60) / 5), 62);
   const { currentTheme } = useAppStore();
   const activeColors = Themes[currentTheme].colors;
 
@@ -178,7 +182,7 @@ export default function WordleScreen() {
       setIsWon(true);
       setIsGameOver(true);
 
-      const reward = 40;
+      const reward = 25;
       const newCoins = coins + reward;
       setCoins(newCoins);
       await updateCoinsStorage(newCoins);
@@ -288,7 +292,7 @@ export default function WordleScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? "light" : "dark"} />
       
       {/* HEADER */}
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderBottomColor: activeColors.cellBorder }]}>
@@ -344,6 +348,8 @@ export default function WordleScreen() {
                     style={[
                       styles.activeTile, 
                       { 
+                        width: tileWidth,
+                        height: tileWidth + 8,
                         backgroundColor: activeColors.headerBackground, 
                         borderColor: isSelected ? activeColors.primary : char ? activeColors.text : activeColors.cellBorder,
                         borderWidth: isSelected ? 3 : 2
@@ -452,7 +458,7 @@ export default function WordleScreen() {
               return (
                 <TouchableOpacity 
                   key={letter} 
-                  style={[styles.key, { backgroundColor: keyBg }]}
+                  style={[styles.key, { width: keyWidth, backgroundColor: keyBg }]}
                   onPress={() => handleKeyPress(letter)}
                 >
                   <Text style={[styles.keyText, { color: keyColor }]}>{letter}</Text>
@@ -472,7 +478,7 @@ export default function WordleScreen() {
       {/* RESULT MODAL */}
       <Modal visible={showResultModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          {isWon && <ConfettiCannon count={100} origin={{ x: Dimensions.get('window').width / 2, y: 0 }} />}
+          {isWon && <ConfettiCannon count={100} origin={{ x: windowWidth / 2, y: 0 }} />}
           <View style={[styles.modalCard, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
             <Text style={styles.modalEmoji}>{isWon ? '🎉' : '😔'}</Text>
             <Text style={[styles.modalTitle, { color: activeColors.text }]}>
@@ -486,7 +492,7 @@ export default function WordleScreen() {
 
             {isWon && (
               <View style={styles.rewardBanner}>
-                <Text style={styles.rewardText}>🎁 საჩუქარი: +40 მონეტა!</Text>
+                <Text style={styles.rewardText}>🎁 საჩუქარი: +25 მონეტა!</Text>
               </View>
             )}
 
@@ -528,10 +534,6 @@ export default function WordleScreen() {
     </SafeAreaView>
   );
 }
-
-const { width } = Dimensions.get('window');
-const keyWidth = (width - 16) / 10 - 3;
-const TILE_WIDTH = Math.min((width - 60) / 5, 62);
 
 const styles = StyleSheet.create({
   container: {
@@ -657,8 +659,6 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   activeTile: {
-    width: TILE_WIDTH,
-    height: TILE_WIDTH + 8,
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
@@ -787,7 +787,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   key: {
-    width: keyWidth,
     height: 42,
     borderRadius: 6,
     justifyContent: 'center',

@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { clearAllProgress } from '../utils/storage';
 import { useAppStore, loadSettings } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { showAlert, showConfirm } from '../utils/alert';
 
 export default function SettingsScreen() {
@@ -34,7 +34,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? "light" : "dark"} />
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderBottomColor: activeColors.cellBorder }]}>
         <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
           <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
@@ -129,6 +129,9 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   section: {
     marginBottom: 30,

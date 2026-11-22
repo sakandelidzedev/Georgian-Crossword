@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { useAppStore } from '../store/useAppStore';
 import { PROVERB_LEVELS, ProverbLevel } from '../data/proverbs';
 import { getCoins, setCoins as updateCoinsStorage, getProverbsCompleted, markProverbCompleted, updateStats } from '../utils/storage';
@@ -77,7 +77,7 @@ export default function ProverbsScreen() {
         updateStats({ wordsGuessed: currentLevel.words.length });
 
         getCoins().then(async c => {
-          const reward = 15;
+          const reward = 10;
           const newCoins = c + reward;
           setCoins(newCoins);
           await updateCoinsStorage(newCoins);
@@ -105,9 +105,9 @@ export default function ProverbsScreen() {
   // Hint: Put next correct word in place (costs 5 coins)
   const handleUseHint = async () => {
     if (isWon) return;
-    if (coins < 5) {
+    if (coins < 10) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      showAlert('არასაკმარისი მონეტა', 'მინიშნებისთვის გჭირდებათ 5 მონეტა.');
+      showAlert('არასაკმარისი მონეტა', 'მინიშნებისთვის გჭირდებათ 10 მონეტა.');
       return;
     }
 
@@ -138,7 +138,7 @@ export default function ProverbsScreen() {
     const newPool = availablePool.filter((_, idx) => idx !== targetPoolIndex);
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const newCoins = coins - 5;
+    const newCoins = coins - 10;
     setCoins(newCoins);
     await updateCoinsStorage(newCoins);
 
@@ -169,7 +169,7 @@ export default function ProverbsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? 'light' : 'dark'} />
 
       {/* Header */}
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
@@ -224,7 +224,7 @@ export default function ProverbsScreen() {
         <View style={styles.controlsRow}>
           <TouchableOpacity style={styles.hintBtn} onPress={handleUseHint}>
             <Text style={styles.hintBtnIcon}>💡</Text>
-            <Text style={styles.hintBtnText}>მინიშნება (5 💰)</Text>
+            <Text style={styles.hintBtnText}>მინიშნება (10 💰)</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -234,6 +234,15 @@ export default function ProverbsScreen() {
             <Text style={styles.resetBtnText}>🔄 თავიდან</Text>
           </TouchableOpacity>
         </View>
+
+        {isWon && (
+          <TouchableOpacity
+            style={[styles.modalActionBtn, { backgroundColor: activeColors.primary, maxWidth: 420, marginBottom: 16 }]}
+            onPress={handleNextLevel}
+          >
+            <Text style={styles.modalActionBtnText}>შემდეგი ანდაზა ➔</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Word Pool Area */}
         <Text style={[styles.poolTitle, { color: activeColors.text }]}>არეული სიტყვები:</Text>
@@ -262,7 +271,7 @@ export default function ProverbsScreen() {
             <Text style={styles.proverbAuthor}>— {currentLevel.source}</Text>
 
             <View style={[styles.rewardBadge, { backgroundColor: '#FFF9DB', borderColor: '#FAB005' }]}>
-              <Text style={styles.rewardText}>ჯილდო: +15 💰</Text>
+              <Text style={styles.rewardText}>ჯილდო: +10 💰</Text>
             </View>
 
             <TouchableOpacity
@@ -336,7 +345,10 @@ export default function ProverbsScreen() {
       {/* Share Modal */}
       <ShareCardModal
         visible={showShareModal}
-        onClose={() => setShowShareModal(false)}
+        onClose={() => {
+          setShowShareModal(false);
+          if (isWon) setShowWinModal(true);
+        }}
         gameType="proverbs"
         title={`ქართული ანდაზა: ${currentLevel.source}`}
         statsText={`გამოიცნო: „${currentLevel.originalText}“`}
@@ -386,6 +398,9 @@ const styles = StyleSheet.create({
   content: {
     padding: 18,
     alignItems: 'center',
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   sourceCard: {
     flexDirection: 'row',

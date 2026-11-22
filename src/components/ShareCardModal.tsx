@@ -83,7 +83,7 @@ export default function ShareCardModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(0,0,0,0.78)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
@@ -95,6 +95,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     padding: 24,
     alignItems: 'center',
+    opacity: 1,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,

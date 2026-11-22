@@ -31,7 +31,15 @@ const KeyButton = React.memo(({ letter, isAllowed, theme, keyWidth, onKeyPress }
 
   return (
     <TouchableOpacity
-      style={[styles.key, { width: keyWidth, backgroundColor: theme.keyBackground }]}
+      style={[
+        styles.key,
+        {
+          width: keyWidth,
+          backgroundColor: theme.keyBackground,
+          borderColor: theme.cellBorder,
+        },
+      ]}
+      activeOpacity={0.65}
       onPress={() => {
         playClick();
         onKeyPress(letter);
@@ -79,7 +87,15 @@ function Keyboard({ onKeyPress, onBackspace, allowedLetters, bombedLetters }: Ke
             })}
             {i === KEYBOARD_ROWS.length - 1 && (
               <TouchableOpacity 
-                style={[styles.backspaceKey, { width: keyWidth * 2, backgroundColor: theme.keyBackground }]} 
+                style={[
+                  styles.backspaceKey,
+                  {
+                    width: keyWidth * 2,
+                    backgroundColor: theme.secondary,
+                    borderColor: theme.cellBorder,
+                  },
+                ]} 
+                activeOpacity={0.65}
                 onPress={() => {
                   playClick();
                   onBackspace();
@@ -113,44 +129,54 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: 7,
   },
   key: {
-    height: 45,
+    height: 44,
     backgroundColor: '#FFFFFF',
-    borderRadius: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: '#DEE2E6',
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: 2,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.12,
     shadowRadius: 1,
   },
   disabledKey: {
     backgroundColor: '#E9ECEF',
+    borderWidth: 0,
+    borderBottomWidth: 0,
+    opacity: 0.45,
     elevation: 0,
     shadowOpacity: 0,
   },
   keyText: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '800',
     color: '#212529',
   },
   disabledText: {
     color: '#ADB5BD',
   },
   backspaceKey: {
-    height: 45,
+    height: 44,
     backgroundColor: '#868E96',
-    borderRadius: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: '#CED4DA',
     justifyContent: 'center',
     alignItems: 'center',
     marginHorizontal: 2,
   },
   backspaceText: {
-    fontSize: 16,
+    fontSize: 17,
+    fontWeight: '800',
     color: '#FFFFFF',
   }
 });

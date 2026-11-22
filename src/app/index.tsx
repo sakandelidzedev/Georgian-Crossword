@@ -4,21 +4,22 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useFocusEffect } from 'expo-router';
 import { crosswordCategories, getDailyLevel } from '../data/crosswords';
 import { StatusBar } from 'expo-status-bar';
-import { getUnlockedLevels, getLevelStars, getCoins, setCoins as updateCoinsStorage, setUnlockedLevelsStorage, checkAndUpdateDailyStreak, getStreakData, getWordleState } from '../utils/storage';
-import { addSpins } from '../utils/quests';
+import { getUnlockedLevels, getLevelStars, getCoins, setCoins as updateCoinsStorage, setUnlockedLevelsStorage, checkAndUpdateDailyStreak, getStreakData, getWordleState, getMysteryChestStatus } from '../utils/storage';
+import { addSpins, getSpins, getQuests } from '../utils/quests';
 import Onboarding from '../components/Onboarding';
 import { useAppStore, loadSettings } from '../store/useAppStore';
 import AdBanner from '../components/AdBanner';
 import { bannerAdUnitId, rewarded, loadAds, RewardedAdEventType, AdEventType } from '../utils/ads';
 import * as Haptics from 'expo-haptics';
 import * as StoreReview from 'expo-store-review';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 
 import { getCurrentLeague } from '../utils/ranks';
 import DailyArchiveModal from '../components/DailyArchiveModal';
 import { showAlert } from '../utils/alert';
 import WordOfTheDayModal from '../components/WordOfTheDayModal';
 import { getWordOfTheDay } from '../data/wordOfTheDay';
+import { getAchievements } from '../utils/achievements';
 
 interface LevelButtonProps {
   levelId: string;
@@ -37,26 +38,34 @@ const LevelButton = React.memo(({
   activeColors,
   onPress,
 }: LevelButtonProps) => {
+  const isCompleted = stars > 0;
   return (
     <TouchableOpacity
       style={[
         styles.levelNode,
         isUnlocked ? styles.unlockedNode : styles.lockedNode,
-        { backgroundColor: isUnlocked ? activeColors.cellBackground : activeColors.headerBackground },
-        { borderColor: activeColors.cellBorder }
+        {
+          backgroundColor: isUnlocked ? activeColors.cellBackground : activeColors.headerBackground,
+          borderColor: isCompleted ? activeColors.primary : activeColors.cellBorder,
+          borderBottomColor: isCompleted ? activeColors.primary : activeColors.cellBorder,
+          borderBottomWidth: isUnlocked ? 3 : 1,
+        },
+        !isUnlocked && { opacity: 0.55 },
       ]}
-      activeOpacity={isUnlocked ? 0.7 : 1}
+      activeOpacity={isUnlocked ? 0.72 : 1}
       onPress={() => {
         if (isUnlocked) onPress(levelId);
       }}
     >
       {isUnlocked ? (
         <>
-          <Text style={[styles.levelNumber, { color: activeColors.text }]}>{levelNumber}</Text>
+          <Text style={[styles.levelNumber, { color: isCompleted ? activeColors.primary : activeColors.text }]}>
+            {levelNumber}
+          </Text>
           <View style={styles.starsContainer}>
-            <Text style={[styles.star, { color: stars >= 1 ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
-            <Text style={[styles.star, { color: stars >= 2 ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
-            <Text style={[styles.star, { color: stars >= 3 ? '#D4AF37' : activeColors.cellBorder }]}>★</Text>
+            <Text style={[styles.star, { color: stars >= 1 ? '#FAB005' : activeColors.cellBorder }]}>★</Text>
+            <Text style={[styles.star, { color: stars >= 2 ? '#FAB005' : activeColors.cellBorder }]}>★</Text>
+            <Text style={[styles.star, { color: stars >= 3 ? '#FAB005' : activeColors.cellBorder }]}>★</Text>
           </View>
         </>
       ) : (
@@ -78,9 +87,32 @@ export default function LevelSelection() {
   const [wordleCompleted, setWordleCompleted] = useState<boolean>(false);
   const [showArchiveModal, setShowArchiveModal] = useState<boolean>(false);
   const [showWotdModal, setShowWotdModal] = useState<boolean>(false);
+  const [hasWheelBadge, setHasWheelBadge] = useState<boolean>(false);
+  const [hasStatsBadge, setHasStatsBadge] = useState<boolean>(false);
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const todayWotd = React.useMemo(() => getWordOfTheDay(), []);
   const dailyLevel = React.useMemo(() => getDailyLevel(), []);
   const unlockedSet = React.useMemo(() => new Set(unlockedLevels), [unlockedLevels]);
+
+  const continueTarget = React.useMemo(() => {
+    let fallback: { levelId: string; levelNumber: number; categoryName: string } | null = null;
+    for (const cat of crosswordCategories) {
+      for (const lvl of cat.levels) {
+        if (unlockedSet.has(lvl.id)) {
+          fallback = { levelId: lvl.id, levelNumber: lvl.levelNumber, categoryName: cat.name };
+          if (!levelStars[lvl.id]) {
+            return fallback;
+          }
+        }
+      }
+    }
+    return fallback;
+  }, [unlockedSet, levelStars]);
+
+  const visibleCategories = React.useMemo(() => {
+    if (selectedCategoryFilter === 'all') return crosswordCategories;
+    return crosswordCategories.filter(c => c.id === selectedCategoryFilter);
+  }, [selectedCategoryFilter]);
 
   const handleSelectLevel = useCallback((levelId: string) => {
     router.push(`/game/${levelId}`);
@@ -120,6 +152,19 @@ export default function LevelSelection() {
         setUnlockedLevels(unlocked);
         setLevelStars(stars);
         setCoins(currentCoins);
+
+        // Check if wheel spins, daily quests, mystery chest, or achievements have claimable rewards
+        try {
+          const [spinsCount, questsList, chestStatus, achievementsList] = await Promise.all([
+            getSpins(),
+            getQuests(),
+            getMysteryChestStatus(),
+            getAchievements(),
+          ]);
+          const hasClaimableQuest = questsList.some(q => q.completed && !q.claimed);
+          setHasWheelBadge(spinsCount > 0 || hasClaimableQuest || chestStatus.canClaim);
+          setHasStatsBadge(achievementsList.some(a => a.isUnlocked && !a.isClaimed));
+        } catch {}
 
         // Daily Login & Streak Reward logic
         const streakRes = await checkAndUpdateDailyStreak();
@@ -221,258 +266,388 @@ export default function LevelSelection() {
     }
   };
 
+  const isDarkTheme = isDarkThemeId(currentTheme);
+
+  const gameModes = [
+    {
+      id: 'wordsearch',
+      route: '/wordsearch',
+      icon: '🔍',
+      title: 'სიტყვების ძიება',
+      subtitle: 'იპოვე ასოების ბადეში',
+      badge: '+15 💰',
+      accent: '#0CA678',
+      tint: isDarkTheme ? 'rgba(12, 166, 120, 0.18)' : '#E6FCF5',
+    },
+    {
+      id: 'proverbs',
+      route: '/proverbs',
+      icon: '📜',
+      title: 'ანდაზები',
+      subtitle: 'ხალხური სიბრძნის ფრაზები',
+      badge: '+10 💰',
+      accent: '#7048E8',
+      tint: isDarkTheme ? 'rgba(112, 72, 232, 0.2)' : '#F3F0FF',
+    },
+    {
+      id: 'anagram',
+      route: '/anagram',
+      icon: '🎯',
+      title: 'ანაგრამა',
+      subtitle: 'ააწყვე არეული ასოები',
+      badge: '60 წმ',
+      accent: '#E8590C',
+      tint: isDarkTheme ? 'rgba(232, 89, 12, 0.2)' : '#FFF4E6',
+    },
+    {
+      id: 'mini',
+      route: '/mini',
+      icon: '⚡',
+      title: '5×5 მინი',
+      subtitle: 'სწრაფი კროსვორდი დროზე',
+      badge: 'რეკორდი',
+      accent: '#1098AD',
+      tint: isDarkTheme ? 'rgba(16, 152, 173, 0.2)' : '#E3FAFC',
+    },
+    {
+      id: 'marathon',
+      route: '/marathon',
+      icon: '⏱️',
+      title: 'მარათონი',
+      subtitle: 'სისწრაფის გამოწვევა',
+      badge: '+5წმ',
+      accent: '#E03131',
+      tint: isDarkTheme ? 'rgba(224, 49, 49, 0.2)' : '#FFF5F5',
+    },
+    {
+      id: 'album',
+      route: '/album',
+      icon: '🎴',
+      title: 'საგანძური',
+      subtitle: 'კოლექცია და ფაქტები',
+      badge: '24 ბარათი',
+      accent: '#4263EB',
+      tint: isDarkTheme ? 'rgba(66, 99, 235, 0.2)' : '#EDF2FF',
+    },
+  ];
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
-      <View style={[styles.header, { backgroundColor: activeColors.headerBackground }]}>
-        <View style={styles.headerTop}>
-          <View style={styles.topLeft}>
-            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/settings')}>
-              <Text style={styles.settingsIcon}>⚙️</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/stats')}>
-              <Text style={styles.settingsIcon}>📊</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/wheel')}>
-              <Text style={styles.settingsIcon}>🎡</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.settingsBtn, { borderColor: activeColors.cellBorder }]} onPress={() => router.push('/shop')}>
-              <Text style={styles.settingsIcon}>🎨</Text>
-            </TouchableOpacity>
-          </View>
+      <StatusBar style={isDarkTheme ? "light" : "dark"} />
+      <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderBottomColor: activeColors.cellBorder }]}>
+        <View style={styles.headerInner}>
+          <View style={styles.headerTop}>
+            <View style={styles.topLeft}>
+              <TouchableOpacity style={[styles.settingsBtn, { backgroundColor: activeColors.background, borderColor: activeColors.cellBorder }]} onPress={() => router.push('/settings')}>
+                <Text style={styles.settingsIcon}>⚙️</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.settingsBtn, { backgroundColor: activeColors.background, borderColor: activeColors.cellBorder }]} onPress={() => router.push('/stats')}>
+                <Text style={styles.settingsIcon}>📊</Text>
+                {hasStatsBadge && <View style={styles.notifDot} />}
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.settingsBtn, { backgroundColor: activeColors.background, borderColor: activeColors.cellBorder }]} onPress={() => router.push('/wheel')}>
+                <Text style={styles.settingsIcon}>🎡</Text>
+                {hasWheelBadge && <View style={styles.notifDot} />}
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.settingsBtn, { backgroundColor: activeColors.background, borderColor: activeColors.cellBorder }]} onPress={() => router.push('/shop')}>
+                <Text style={styles.settingsIcon}>🎨</Text>
+              </TouchableOpacity>
+            </View>
 
-          <View style={styles.topRight}>
-            <TouchableOpacity 
-              style={styles.streakBadge} 
-              activeOpacity={0.7}
-              onPress={() => showAlert("დღიური სერია", `🔥 თქვენი სერია: ${streak} დღე!\nშედით ყოველდღე და მიიღეთ მზარდი საჩუქრები და ბილეთები 🎟️`)}
-            >
-              <Text style={styles.streakIcon}>🔥</Text>
-              <Text style={styles.streakText}>{streak}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.rewardBtn} onPress={watchAdForCoins} activeOpacity={0.7}>
-              <Text style={styles.rewardIcon}>🎁 +50</Text>
-            </TouchableOpacity>
-            <View style={styles.coinBadge}>
-              <Text style={styles.coinIcon}>💰</Text>
-              <Text style={styles.coinText}>{coins}</Text>
+            <View style={styles.topRight}>
+              <TouchableOpacity 
+                style={styles.streakBadge} 
+                activeOpacity={0.7}
+                onPress={() => showAlert("დღიური სერია", `🔥 თქვენი სერია: ${streak} დღე!\nშედით ყოველდღე და მიიღეთ მზარდი საჩუქრები და ბილეთები 🎟️`)}
+              >
+                <Text style={styles.streakIcon}>🔥</Text>
+                <Text style={styles.streakText}>{streak}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.rewardBtn} onPress={watchAdForCoins} activeOpacity={0.7}>
+                <Text style={styles.rewardIcon}>🎁 +50</Text>
+              </TouchableOpacity>
+              <View style={styles.coinBadge}>
+                <Text style={styles.coinIcon}>💰</Text>
+                <Text style={styles.coinText}>{coins}</Text>
+              </View>
+            </View>
+          </View>
+          
+          <View style={styles.profileSection}>
+            <View style={styles.titleRow}>
+              <Text style={[styles.title, { color: activeColors.text }]}>ქართული კროსვორდი</Text>
+            </View>
+            <View style={styles.leagueRow}>
+              <TouchableOpacity 
+                style={[styles.badgeContainer, { backgroundColor: userLeague.current.bgColor, borderColor: userLeague.current.borderColor }]}
+                onPress={() => router.push('/stats')}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.badgeText, { color: userLeague.current.color }]}>
+                  {userLeague.current.icon} {userLeague.current.name} • {userLeague.current.title}
+                </Text>
+              </TouchableOpacity>
+              <View style={[styles.starTotalPill, { backgroundColor: activeColors.background, borderColor: activeColors.cellBorder }]}>
+                <Text style={[styles.starTotalText, { color: activeColors.text }]}>⭐ {totalStars}</Text>
+              </View>
             </View>
           </View>
         </View>
-        
-        <View style={styles.profileSection}>
-          <Text style={[styles.title, { color: activeColors.text }]}>ქართული კროსვორდი</Text>
-          <TouchableOpacity 
-            style={[styles.badgeContainer, { backgroundColor: userLeague.current.bgColor, borderColor: userLeague.current.borderColor }]}
-            onPress={() => router.push('/stats')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.badgeText, { color: userLeague.current.color }]}>
-              {userLeague.current.icon} {userLeague.current.name} • {userLeague.current.title}
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <Text style={[styles.subtitle, { color: activeColors.text }]}>აირჩიეთ სირთულე და დონე</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.listContainer} showsVerticalScrollIndicator={false}>
-        
-        {/* WORD OF THE DAY BANNER */}
-        <TouchableOpacity 
-          style={[styles.wotdCard, { backgroundColor: activeColors.headerBackground, borderColor: '#FAB005' }]}
-          onPress={() => setShowWotdModal(true)}
-          activeOpacity={0.8}
-        >
-          <View style={styles.wotdLeft}>
-            <Text style={styles.wotdIcon}>📖</Text>
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={styles.wotdBadge}>დღის სიტყვა</Text>
-                <Text style={[styles.wotdWord, { color: activeColors.primary }]}>„{todayWotd.word}“</Text>
+        <View style={styles.contentWrapper}>
+          {/* CONTINUE PLAYING QUICK LAUNCH */}
+          {continueTarget && (
+            <TouchableOpacity
+              style={[
+                styles.continueCard,
+                {
+                  backgroundColor: activeColors.headerBackground,
+                  borderColor: activeColors.primary,
+                },
+              ]}
+              onPress={() => handleSelectLevel(continueTarget.levelId)}
+              activeOpacity={0.82}
+            >
+              <View style={[styles.continueIconWrap, { backgroundColor: activeColors.primary }]}>
+                <Text style={styles.continuePlayIcon}>▶</Text>
               </View>
-              <Text style={styles.wotdSub} numberOfLines={1}>{todayWotd.meaning}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.continueLabel, { color: activeColors.primary }]}>გაგრძელება</Text>
+                <Text style={[styles.continueTitle, { color: activeColors.text }]} numberOfLines={1}>
+                  {continueTarget.categoryName} • დონე {continueTarget.levelNumber}
+                </Text>
+              </View>
+              <View style={[styles.continueBtn, { backgroundColor: activeColors.primary }]}>
+                <Text style={styles.continueBtnText}>თამაში</Text>
+              </View>
+            </TouchableOpacity>
+          )}
+
+          {/* WORD OF THE DAY EDITORIAL CARD */}
+          <TouchableOpacity 
+            style={[
+              styles.wotdCard,
+              {
+                backgroundColor: activeColors.headerBackground,
+                borderColor: isDarkTheme ? '#E67700' : '#FFD43B',
+              }
+            ]}
+            onPress={() => setShowWotdModal(true)}
+            activeOpacity={0.82}
+          >
+            <View style={styles.wotdAccentBar} />
+            <View style={styles.wotdLeft}>
+              <View style={styles.wotdIconCircle}>
+                <Text style={styles.wotdIcon}>📖</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <Text style={styles.wotdBadge}>დღის სიტყვა</Text>
+                  <Text style={[styles.wotdWord, { color: activeColors.primary }]}>„{todayWotd.word}“</Text>
+                </View>
+                <Text style={[styles.wotdSub, { color: isDarkTheme ? '#CED4DA' : '#6C757D' }]} numberOfLines={2}>
+                  {todayWotd.meaning}
+                </Text>
+              </View>
             </View>
-          </View>
-          <View style={styles.wotdGiftBtn}>
-            <Text style={styles.wotdGiftText}>+5 💰</Text>
-          </View>
-        </TouchableOpacity>
-
-        <View style={[styles.dailyCard, { backgroundColor: activeColors.primary, borderColor: activeColors.cellBorder }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⭐ დღის კროსვორდი</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              {levelStars[dailyLevel.id] ? 'დღეს უკვე შეასრულეთ!' : 'გაიარე და მიიღე 50 მონეტა'}
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={[styles.dailyBtn, levelStars[dailyLevel.id] ? styles.dailyBtnCompleted : null]}
-            onPress={() => {
-              router.push(`/game/${dailyLevel.id}`);
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>
-              {levelStars[dailyLevel.id] ? 'ნახვა ✓' : 'თამაში'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={[styles.dailyCard, { backgroundColor: '#2B8A3E', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🟩 დღის სიტყვა (Wordle)</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              {wordleCompleted ? 'დღეს უკვე გამოიცანით! ✓' : 'გამოიცანი 5-ასოიანი სიტყვა (+40 💰)'}
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={[styles.dailyBtn, wordleCompleted ? styles.dailyBtnCompleted : null]}
-            onPress={() => router.push('/wordle')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>
-              {wordleCompleted ? 'ნახვა' : 'თამაში'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={[styles.dailyCard, { backgroundColor: '#0CA678', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🔍 სიტყვების ძიება</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              იპოვე ქართული სიტყვები ასოების ბადეში (+25 💰)
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={styles.dailyBtn}
-            onPress={() => router.push('/wordsearch')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>თამაში</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={[styles.dailyCard, { backgroundColor: '#7048E8', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>📜 ქართული ანდაზები</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              ააწყვე ხალხური სიბრძნის ფრაზები (+15 💰)
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={styles.dailyBtn}
-            onPress={() => router.push('/proverbs')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>თამაში</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={[styles.dailyCard, { backgroundColor: '#E8590C', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🎯 სიტყვების ანაგრამა</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              ააწყვე არეული ასოები 60 წამში!
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={styles.dailyBtn}
-            onPress={() => router.push('/anagram')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>თამაში</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 1. MINI CROSSWORD */}
-        <View style={[styles.dailyCard, { backgroundColor: '#1098AD', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⚡ 5x5 მინი კროსვორდი</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              სწრაფი 1-წუთიანი კროსვორდი წამზომითა და რეკორდებით
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={styles.dailyBtn}
-            onPress={() => router.push('/mini')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>თამაში</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 3. WORD MARATHON */}
-        <View style={[styles.dailyCard, { backgroundColor: '#D9480F', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>⏱️ სიტყვების მარათონი</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              გამოიცანი სიტყვები დროში (+5წმ ყოველ სიტყვაზე!)
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={styles.dailyBtn}
-            onPress={() => router.push('/marathon')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>თამაში</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 4. HERITAGE ALBUM */}
-        <View style={[styles.dailyCard, { backgroundColor: '#4C6EF5', borderColor: activeColors.cellBorder, marginTop: 10 }]}>
-          <View style={styles.dailyInfo}>
-            <Text style={[styles.dailyTitle, { color: '#FFF' }]}>🎴 საქართველოს საგანძური</Text>
-            <Text style={[styles.dailyDesc, { color: '#FFF' }]}>
-              შეაგროვე 24 კოლექციური ბარათი და ისტორიული ფაქტი
-            </Text>
-          </View>
-          <TouchableOpacity 
-            style={styles.dailyBtn}
-            onPress={() => router.push('/album')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.dailyBtnText}>ალბომი</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* DAILY ARCHIVE BUTTON */}
-        <TouchableOpacity 
-          style={[styles.archiveBtn, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}
-          onPress={() => setShowArchiveModal(true)}
-          activeOpacity={0.7}
-        >
-          <View style={styles.archiveBtnLeft}>
-            <Text style={styles.archiveBtnIcon}>📅</Text>
-            <View>
-              <Text style={[styles.archiveBtnTitle, { color: activeColors.text }]}>გასული დღეების არქივი</Text>
-              <Text style={styles.archiveBtnSubtitle}>გამოტოვებული კროსვორდები და Wordle (14 დღე)</Text>
+            <View style={styles.wotdGiftBtn}>
+              <Text style={styles.wotdGiftText}>+5 💰</Text>
             </View>
-          </View>
-          <Text style={[styles.archiveBtnArrow, { color: activeColors.primary }]}>→</Text>
-        </TouchableOpacity>
+          </TouchableOpacity>
 
-        {crosswordCategories.map(category => (
-          <View key={category.id} style={styles.categorySection}>
-            <View style={styles.categoryHeader}>
-              <Text style={[styles.categoryTitle, { color: activeColors.text }]}>{category.name}</Text>
-              <Text style={styles.categoryDesc}>{category.description}</Text>
-            </View>
-
-            <View style={styles.grid}>
-              {category.levels.map((level) => (
-                <LevelButton
-                  key={level.id}
-                  levelId={level.id}
-                  levelNumber={level.levelNumber}
-                  isUnlocked={unlockedSet.has(level.id)}
-                  stars={levelStars[level.id] || 0}
-                  activeColors={activeColors}
-                  onPress={handleSelectLevel}
-                />
-              ))}
-            </View>
+          {/* DAILY CHALLENGES SECTION */}
+          <View style={styles.sectionHeaderRow}>
+            <Text style={[styles.sectionHeading, { color: activeColors.text }]}>დღის გამოწვევები</Text>
+            <TouchableOpacity
+              style={[styles.archiveChip, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}
+              onPress={() => setShowArchiveModal(true)}
+              activeOpacity={0.75}
+            >
+              <Text style={[styles.archiveChipText, { color: activeColors.primary }]}>📅 არქივი (14 დღე)</Text>
+            </TouchableOpacity>
           </View>
-        ))}
+
+          <View style={styles.dailyDuoRow}>
+            <TouchableOpacity
+              style={[styles.dailyHeroCard, { backgroundColor: activeColors.primary }]}
+              onPress={() => router.push(`/game/${dailyLevel.id}`)}
+              activeOpacity={0.85}
+            >
+              <View style={styles.dailyHeroTop}>
+                <Text style={styles.dailyHeroEmoji}>⭐</Text>
+                <View style={styles.dailyHeroRewardPill}>
+                  <Text style={styles.dailyHeroRewardText}>
+                    {levelStars[dailyLevel.id] ? '✓ მზადაა' : '+30 💰'}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.dailyHeroTitle}>დღის კროსვორდი</Text>
+              <Text style={styles.dailyHeroDesc} numberOfLines={2}>
+                {levelStars[dailyLevel.id] ? 'დღეს უკვე შეასრულეთ' : 'ახალი თავსატეხი ყოველდღე'}
+              </Text>
+              <View style={[styles.dailyHeroCta, Boolean(levelStars[dailyLevel.id]) && styles.dailyHeroCtaDone]}>
+                <Text style={[styles.dailyHeroCtaText, { color: levelStars[dailyLevel.id] ? '#FFFFFF' : activeColors.primary }]}>
+                  {levelStars[dailyLevel.id] ? 'ნახვა ✓' : 'თამაში →'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.dailyHeroCard, { backgroundColor: '#2B8A3E' }]}
+              onPress={() => router.push('/wordle')}
+              activeOpacity={0.85}
+            >
+              <View style={styles.dailyHeroTop}>
+                <Text style={styles.dailyHeroEmoji}>🟩</Text>
+                <View style={styles.dailyHeroRewardPill}>
+                  <Text style={styles.dailyHeroRewardText}>
+                    {wordleCompleted ? '✓ მზადაა' : '+25 💰'}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.dailyHeroTitle}>Wordle</Text>
+              <Text style={styles.dailyHeroDesc} numberOfLines={2}>
+                {wordleCompleted ? 'დღეს უკვე გამოიცანით' : 'გამოიცანი 5-ასოიანი სიტყვა'}
+              </Text>
+              <View style={[styles.dailyHeroCta, wordleCompleted && styles.dailyHeroCtaDone]}>
+                <Text style={[styles.dailyHeroCtaText, { color: wordleCompleted ? '#FFFFFF' : '#2B8A3E' }]}>
+                  {wordleCompleted ? 'ნახვა ✓' : 'თამაში →'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          {/* GAME MODES 2-COLUMN BENTO GRID */}
+          <View style={[styles.sectionHeaderRow, { marginTop: 22 }]}>
+            <Text style={[styles.sectionHeading, { color: activeColors.text }]}>თამაშის რეჟიმები</Text>
+            <Text style={styles.sectionSubCount}>{gameModes.length} რეჟიმი</Text>
+          </View>
+
+          <View style={styles.modesGrid}>
+            {gameModes.map((mode) => (
+              <TouchableOpacity
+                key={mode.id}
+                style={[
+                  styles.modeCard,
+                  {
+                    backgroundColor: activeColors.headerBackground,
+                    borderColor: activeColors.cellBorder,
+                  }
+                ]}
+                onPress={() => router.push(mode.route as any)}
+                activeOpacity={0.78}
+              >
+                <View style={styles.modeCardTop}>
+                  <View style={[styles.modeIconWrap, { backgroundColor: mode.tint }]}>
+                    <Text style={styles.modeIcon}>{mode.icon}</Text>
+                  </View>
+                  <View style={[styles.modeBadge, { backgroundColor: mode.tint }]}>
+                    <Text style={[styles.modeBadgeText, { color: mode.accent }]}>{mode.badge}</Text>
+                  </View>
+                </View>
+                <Text style={[styles.modeTitle, { color: activeColors.text }]} numberOfLines={1}>
+                  {mode.title}
+                </Text>
+                <Text style={styles.modeSubtitle} numberOfLines={1}>
+                  {mode.subtitle}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* CROSSWORD LEVELS */}
+          <View style={[styles.sectionHeaderRow, { marginTop: 26, marginBottom: 10 }]}>
+            <Text style={[styles.sectionHeading, { color: activeColors.text }]}>კროსვორდების დონეები</Text>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryFilterRow}
+            style={{ marginBottom: 14 }}
+          >
+            <TouchableOpacity
+              style={[
+                styles.filterChip,
+                {
+                  backgroundColor: selectedCategoryFilter === 'all' ? activeColors.primary : activeColors.headerBackground,
+                  borderColor: selectedCategoryFilter === 'all' ? activeColors.primary : activeColors.cellBorder,
+                },
+              ]}
+              onPress={() => setSelectedCategoryFilter('all')}
+              activeOpacity={0.75}
+            >
+              <Text style={[styles.filterChipText, { color: selectedCategoryFilter === 'all' ? '#FFFFFF' : activeColors.text }]}>
+                ყველა
+              </Text>
+            </TouchableOpacity>
+            {crosswordCategories.map((cat) => {
+              const active = selectedCategoryFilter === cat.id;
+              return (
+                <TouchableOpacity
+                  key={cat.id}
+                  style={[
+                    styles.filterChip,
+                    {
+                      backgroundColor: active ? activeColors.primary : activeColors.headerBackground,
+                      borderColor: active ? activeColors.primary : activeColors.cellBorder,
+                    },
+                  ]}
+                  onPress={() => setSelectedCategoryFilter(cat.id)}
+                  activeOpacity={0.75}
+                >
+                  <Text style={[styles.filterChipText, { color: active ? '#FFFFFF' : activeColors.text }]}>
+                    {cat.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+
+          {visibleCategories.map(category => {
+            const completedInCat = category.levels.filter(l => (levelStars[l.id] || 0) > 0).length;
+            return (
+              <View
+                key={category.id}
+                style={[
+                  styles.categorySection,
+                  {
+                    backgroundColor: activeColors.headerBackground,
+                    borderColor: activeColors.cellBorder,
+                  }
+                ]}
+              >
+                <View style={styles.categoryHeader}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.categoryTitle, { color: activeColors.text }]}>{category.name}</Text>
+                    <Text style={styles.categoryDesc}>{category.description}</Text>
+                  </View>
+                  <View style={[styles.categoryProgressPill, { backgroundColor: activeColors.background, borderColor: activeColors.cellBorder }]}>
+                    <Text style={[styles.categoryProgressText, { color: activeColors.primary }]}>
+                      {completedInCat}/{category.levels.length}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.grid}>
+                  {category.levels.map((level) => (
+                    <LevelButton
+                      key={level.id}
+                      levelId={level.id}
+                      levelNumber={level.levelNumber}
+                      isUnlocked={unlockedSet.has(level.id)}
+                      stars={levelStars[level.id] || 0}
+                      activeColors={activeColors}
+                      onPress={handleSelectLevel}
+                    />
+                  ))}
+                </View>
+              </View>
+            );
+          })}
+        </View>
       </ScrollView>
 
       <AdBanner />
@@ -515,11 +690,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#121212',
   },
   header: {
-    paddingTop: 12,
-    paddingBottom: 20,
+    paddingTop: 10,
+    paddingBottom: 16,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#E9ECEF',
+  },
+  headerInner: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+  },
+  contentWrapper: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   headerDark: {
     backgroundColor: '#1E1E1E',
@@ -535,14 +720,15 @@ const styles = StyleSheet.create({
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    marginBottom: 12,
+    paddingHorizontal: 14,
+    marginBottom: 14,
     alignItems: 'center',
+    gap: 8,
   },
   settingsBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     backgroundColor: '#F1F3F5',
     justifyContent: 'center',
     alignItems: 'center',
@@ -550,12 +736,12 @@ const styles = StyleSheet.create({
     borderColor: '#DEE2E6',
   },
   settingsIcon: {
-    fontSize: 18,
+    fontSize: 16,
   },
   topLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   topRight: {
     flexDirection: 'row',
@@ -563,169 +749,303 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   streakBadge: {
-    height: 38,
+    height: 36,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF4E6',
     paddingHorizontal: 8,
-    borderRadius: 19,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#FFD8A8',
   },
   streakIcon: {
-    fontSize: 14,
+    fontSize: 13,
     marginRight: 3,
   },
   streakText: {
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 13,
+    fontWeight: '800',
     color: '#E8590C',
   },
   rewardBtn: {
-    height: 38,
-    borderRadius: 19,
+    height: 36,
+    borderRadius: 12,
     backgroundColor: '#E7F5FF',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
     borderWidth: 1,
     borderColor: '#74C0FC',
   },
   rewardIcon: {
-    fontSize: 13,
-    fontWeight: 'bold',
+    fontSize: 12,
+    fontWeight: '800',
     color: '#1864AB',
   },
   profileSection: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     alignItems: 'flex-start',
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  leagueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 6,
+    flexWrap: 'wrap',
   },
   badgeContainer: {
     backgroundColor: '#FFF4E6',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
-    marginTop: 5,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#FFD8A8',
   },
   badgeText: {
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '700',
     color: '#D9480F',
   },
+  starTotalPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  starTotalText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
   coinBadge: {
-    height: 38,
+    height: 36,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF9DB',
-    paddingHorizontal: 10,
-    borderRadius: 19,
+    paddingHorizontal: 9,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#F0E68C',
   },
   coinIcon: {
-    fontSize: 15,
+    fontSize: 14,
     marginRight: 4,
   },
   coinText: {
-    fontSize: 15,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: '800',
     color: '#D4AF37',
   },
   title: {
-    fontSize: 26,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '900',
     color: '#212529',
-    marginBottom: 5,
-    letterSpacing: 0.5,
-    textAlign: 'center',
+    letterSpacing: 0.2,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: '#6C757D',
     fontWeight: '500',
-    textAlign: 'center',
   },
   listContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 40,
-    paddingTop: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 44,
+    paddingTop: 16,
   },
-  dailyCard: {
-    backgroundColor: '#3B5BDB',
-    borderRadius: 20,
-    padding: 20,
+  sectionHeaderRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 30,
-    shadowColor: '#3B5BDB',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 6,
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    marginTop: 4,
   },
-  dailyInfo: {
-    flex: 1,
+  sectionHeading: {
+    fontSize: 17,
+    fontWeight: '900',
+    letterSpacing: 0.1,
   },
-  dailyTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
+  sectionSubCount: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#868E96',
+  },
+  archiveChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  archiveChipText: {
+    fontSize: 12,
     fontWeight: '800',
-    marginBottom: 4,
   },
-  dailyDesc: {
-    color: '#D0EBFF',
+  dailyDuoRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  dailyHeroCard: {
+    flex: 1,
+    borderRadius: 18,
+    padding: 14,
+    justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  dailyHeroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  dailyHeroEmoji: {
+    fontSize: 22,
+  },
+  dailyHeroRewardPill: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  dailyHeroRewardText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  dailyHeroTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '900',
+    marginBottom: 3,
+  },
+  dailyHeroDesc: {
+    color: 'rgba(255,255,255,0.86)',
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 16,
+    marginBottom: 12,
+  },
+  dailyHeroCta: {
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 8,
+    borderRadius: 11,
+    alignItems: 'center',
+  },
+  dailyHeroCtaDone: {
+    backgroundColor: 'rgba(255,255,255,0.24)',
+  },
+  dailyHeroCtaText: {
     fontSize: 13,
+    fontWeight: '900',
+  },
+  modesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 10,
+  },
+  modeCard: {
+    width: '48.5%',
+    borderRadius: 16,
+    padding: 13,
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  modeCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  modeIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modeIcon: {
+    fontSize: 20,
+  },
+  modeBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  modeBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  modeTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    marginBottom: 2,
+  },
+  modeSubtitle: {
+    fontSize: 11,
+    color: '#868E96',
     fontWeight: '500',
   },
-  dailyBtn: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-  },
-  dailyBtnCompleted: {
-    backgroundColor: '#74C0FC',
-  },
-  dailyBtnText: {
-    color: '#3B5BDB',
-    fontWeight: '800',
-    fontSize: 14,
-  },
   categorySection: {
-    marginBottom: 35,
+    marginBottom: 16,
+    padding: 14,
+    borderRadius: 18,
+    borderWidth: 1,
   },
   categoryHeader: {
-    marginBottom: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+    gap: 10,
   },
   categoryTitle: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '800',
     color: '#343A40',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   categoryDesc: {
-    fontSize: 14,
+    fontSize: 12,
     color: '#868E96',
+  },
+  categoryProgressPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  categoryProgressText: {
+    fontSize: 12,
+    fontWeight: '800',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 15,
+    gap: 10,
   },
   levelNode: {
-    width: 70,
-    height: 70,
-    borderRadius: 16,
+    width: 64,
+    height: 64,
+    borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
-    shadowRadius: 5,
+    shadowRadius: 4,
     elevation: 2,
     borderWidth: 1,
     borderColor: '#F1F3F5',
@@ -749,13 +1069,13 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   levelNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 21,
+    fontWeight: '800',
     color: '#495057',
   },
   lockedIcon: {
-    fontSize: 20,
-    opacity: 0.5,
+    fontSize: 18,
+    opacity: 0.55,
   },
   placeholderText: {
     fontSize: 11,
@@ -770,52 +1090,30 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginHorizontal: 1,
   },
-  archiveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    marginTop: 12,
-    marginBottom: 5,
-  },
-  archiveBtnLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  archiveBtnIcon: {
-    fontSize: 24,
-    marginRight: 12,
-  },
-  archiveBtnTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  archiveBtnSubtitle: {
-    fontSize: 11,
-    color: '#868E96',
-    marginTop: 2,
-  },
-  archiveBtnArrow: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 8,
-  },
   wotdCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 14,
+    paddingVertical: 12,
+    paddingRight: 12,
+    paddingLeft: 14,
     borderRadius: 16,
-    borderWidth: 1.5,
-    marginBottom: 12,
+    borderWidth: 1,
+    marginBottom: 18,
+    overflow: 'hidden',
     shadowColor: '#FAB005',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    elevation: 3,
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  wotdAccentBar: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+    backgroundColor: '#FAB005',
   },
   wotdLeft: {
     flexDirection: 'row',
@@ -823,18 +1121,26 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
   },
+  wotdIconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#FFF9DB',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
+  },
   wotdIcon: {
-    fontSize: 26,
-    marginRight: 12,
+    fontSize: 20,
   },
   wotdBadge: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '900',
     color: '#D9480F',
     backgroundColor: '#FFF4E6',
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 6,
   },
   wotdWord: {
     fontSize: 15,
@@ -842,20 +1148,94 @@ const styles = StyleSheet.create({
   },
   wotdSub: {
     fontSize: 12,
-    color: '#868E96',
-    marginTop: 4,
+    color: '#6C757D',
+    marginTop: 3,
+    lineHeight: 16,
   },
   wotdGiftBtn: {
     backgroundColor: '#FFF9DB',
     borderWidth: 1,
     borderColor: '#FAB005',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 12,
   },
   wotdGiftText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '900',
     color: '#E67700',
+  },
+  notifDot: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#FA5252',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
+  continueCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    marginBottom: 12,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  continueIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  continuePlayIcon: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    marginLeft: 2,
+  },
+  continueLabel: {
+    fontSize: 11,
+    fontWeight: '900',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  continueTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 1,
+  },
+  continueBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 11,
+  },
+  continueBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  categoryFilterRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingRight: 8,
+  },
+  filterChip: {
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: '800',
   },
 });

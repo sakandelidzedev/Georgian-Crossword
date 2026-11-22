@@ -297,13 +297,13 @@ export const checkAndUpdateDailyStreak = async (): Promise<{
     await updateStats({ currentStreak: newStreak });
 
     // Calculate milestone rewards
-    let rewardCoins = 20 + Math.min(newStreak * 5, 50); // Scale up to 70 coins per day
+    let rewardCoins = 10 + Math.min(newStreak * 2, 20); // Scale up to 30 coins per day
     let rewardSpins = 0;
 
-    if (newStreak === 3) { rewardCoins += 30; rewardSpins += 1; }
-    else if (newStreak === 7) { rewardCoins += 100; rewardSpins += 2; }
-    else if (newStreak === 14) { rewardCoins += 200; rewardSpins += 3; }
-    else if (newStreak === 30) { rewardCoins += 500; rewardSpins += 5; }
+    if (newStreak === 3) { rewardCoins += 15; rewardSpins += 1; }
+    else if (newStreak === 7) { rewardCoins += 40; rewardSpins += 1; }
+    else if (newStreak === 14) { rewardCoins += 75; rewardSpins += 2; }
+    else if (newStreak === 30) { rewardCoins += 150; rewardSpins += 3; }
 
     return {
       streak: newStreak,
@@ -414,8 +414,8 @@ export const getMysteryChestStatus = async (): Promise<{ canClaim: boolean; rema
 
 export const claimMysteryChest = async (): Promise<{ coins: number; spins: number }> => {
   try {
-    const coinsReward = Math.floor(Math.random() * 40) + 25; // 25 to 65 coins
-    const spinsReward = Math.random() > 0.4 ? 1 : 0; // 60% chance of ticket
+    const coinsReward = Math.floor(Math.random() * 16) + 10; // 10 to 25 coins
+    const spinsReward = Math.random() > 0.65 ? 1 : 0; // 35% chance of ticket
 
     const currentCoins = await getCoins();
     await setCoins(currentCoins + coinsReward);

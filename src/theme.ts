@@ -1,5 +1,8 @@
 export type ThemeId = 'default' | 'ocean' | 'forest' | 'dark' | 'neon' | 'gold' | 'heritage';
 
+export const isDarkThemeId = (id: ThemeId): boolean =>
+  id === 'dark' || id === 'neon' || id === 'gold';
+
 export interface ThemeColors {
   background: string;
   headerBackground: string;

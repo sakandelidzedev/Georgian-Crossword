@@ -13,14 +13,27 @@ export const RewardedAdEventType = {
 
 class DummyAd {
   loaded = true;
+  private cooldownMs: number;
   private listeners: Map<string, Array<Function>> = new Map();
 
+  constructor(cooldownMs = 0) {
+    this.cooldownMs = cooldownMs;
+  }
+
   load() {
-    this.loaded = true;
+    if (this.cooldownMs === 0) {
+      this.loaded = true;
+    }
   }
 
   show() {
     console.log('[Web Mock] Ad shown');
+    if (this.cooldownMs > 0) {
+      this.loaded = false;
+      setTimeout(() => {
+        this.loaded = true;
+      }, this.cooldownMs);
+    }
     setTimeout(() => {
       const earnedCallbacks = [
         ...(this.listeners.get('rewarded_earned_reward') || []),
@@ -55,8 +68,8 @@ class DummyAd {
   }
 }
 
-export const interstitial = new DummyAd();
-export const rewarded = new DummyAd();
+export const interstitial = new DummyAd(0);
+export const rewarded = new DummyAd(30000);
 
 export const loadAds = () => {
   interstitial.load();

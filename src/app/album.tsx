@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { COLLECTIBLE_CARDS, CollectibleCard, CardCategory, RARITY_INFO } from '../data/collectibles';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
 import { getCoins, setCoins as updateCoinsStorage, getUnlockedCards, unlockCard } from '../utils/storage';
 import { showAlert } from '../utils/alert';
@@ -18,7 +18,7 @@ export default function AlbumScreen() {
   const router = useRouter();
   const { currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
-  const isDark = currentTheme === 'dark';
+  const isDark = isDarkThemeId(currentTheme);
   const { width } = useWindowDimensions();
 
   const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
@@ -56,6 +56,11 @@ export default function AlbumScreen() {
   // Open Mystery Chest
   const handleOpenChest = async () => {
     playClick();
+    const lockedCards = COLLECTIBLE_CARDS.filter((c) => !unlockedSet.has(c.id));
+    if (lockedCards.length === 0) {
+      showAlert('კოლექცია სრულია! 🎉', 'ყველა 24 ბარათი უკვე შეგროვებული გაქვთ!');
+      return;
+    }
     if (coins < CHEST_PRICE) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       showAlert('არასაკმარისი მონეტები', `სკივრის გასახსნელად საჭიროა ${CHEST_PRICE} 💰.\nთქვენ გაქვთ: ${coins} 💰.`);
@@ -68,7 +73,6 @@ export default function AlbumScreen() {
     await updateCoinsStorage(newCoins);
 
     // Pick a card weighted toward locked cards
-    const lockedCards = COLLECTIBLE_CARDS.filter((c) => !unlockedSet.has(c.id));
     let chosen: CollectibleCard;
 
     if (lockedCards.length > 0 && Math.random() < 0.75) {
@@ -346,6 +350,9 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingBottom: 40,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   chestCard: {
     borderRadius: 20,

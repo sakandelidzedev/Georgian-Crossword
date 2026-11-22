@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { AppStats, getLevelStars, getStats, getCoins } from '../utils/storage';
 import { getCurrentLeague, LEAGUES, LeagueTier } from '../utils/ranks';
 import { getAchievements, claimAchievementReward, Achievement } from '../utils/achievements';
@@ -71,7 +71,7 @@ export default function StatsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? "light" : "dark"} />
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderBottomColor: activeColors.cellBorder }]}>
         <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
           <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
@@ -180,7 +180,7 @@ export default function StatsScreen() {
                     {league.name}
                   </Text>
                   <Text style={styles.leagueRowRequirements}>
-                    {league.minStars} - {league.maxStars > 1000 ? '500+' : league.maxStars} ⭐ • {league.title}
+                    {league.maxStars > 1000 ? `${league.minStars}+` : `${league.minStars} - ${league.maxStars}`} ⭐ • {league.title}
                   </Text>
                 </View>
 
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: { fontSize: 18, fontWeight: 'bold' },
   headerTitle: { fontSize: 18, fontWeight: 'bold' },
-  content: { padding: 20 },
+  content: { padding: 20, width: '100%', maxWidth: 640, alignSelf: 'center' },
   leagueHeroCard: {
     padding: 20,
     borderRadius: 20,

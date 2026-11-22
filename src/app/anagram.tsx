@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Dimensions, ScrollView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, useWindowDimensions, ScrollView, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { DICTIONARY, DictionaryWord } from '../data/dictionary';
 import { getCoins, setCoins as updateCoinsStorage, getAnagramStats, saveAnagramResult, updateStats } from '../utils/storage';
 import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
@@ -33,6 +33,8 @@ interface LetterItem {
 export default function AnagramScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const tileSize = Math.min(Math.floor((Math.min(windowWidth, 480) - 60) / 7), 52);
   const { currentTheme } = useAppStore();
   const activeColors = Themes[currentTheme].colors;
 
@@ -321,7 +323,7 @@ export default function AnagramScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? "light" : "dark"} />
 
       {/* HEADER */}
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderBottomColor: activeColors.cellBorder }]}>
@@ -413,6 +415,8 @@ export default function AnagramScreen() {
                     style={[
                       styles.targetTile,
                       {
+                        width: tileSize,
+                        height: tileSize + 6,
                         backgroundColor: item ? activeColors.primary : activeColors.headerBackground,
                         borderColor: item ? activeColors.primary : activeColors.cellBorder,
                       }
@@ -439,6 +443,8 @@ export default function AnagramScreen() {
                   style={[
                     styles.poolTile,
                     {
+                      width: tileSize + 4,
+                      height: tileSize + 10,
                       backgroundColor: item.isUsed ? 'rgba(0,0,0,0.05)' : activeColors.headerBackground,
                       borderColor: item.isUsed ? '#E9ECEF' : activeColors.cellBorder,
                       opacity: item.isUsed ? 0.3 : 1,
@@ -484,7 +490,7 @@ export default function AnagramScreen() {
       {/* GAME OVER SUMMARY MODAL */}
       <Modal visible={showGameOverModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <ConfettiCannon count={80} origin={{ x: Dimensions.get('window').width / 2, y: 0 }} />
+          <ConfettiCannon count={80} origin={{ x: windowWidth / 2, y: 0 }} />
           <View style={[styles.modalCard, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
             <Text style={styles.modalEmoji}>{isNewRecord ? '🏆' : '⏰'}</Text>
             <Text style={[styles.modalTitle, { color: activeColors.text }]}>
@@ -527,9 +533,6 @@ export default function AnagramScreen() {
     </SafeAreaView>
   );
 }
-
-const { width } = Dimensions.get('window');
-const TILE_SIZE = Math.min((width - 60) / 7, 52);
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -617,6 +620,9 @@ const styles = StyleSheet.create({
   gameContent: {
     padding: 16,
     alignItems: 'center',
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   statsStrip: {
     flexDirection: 'row',
@@ -658,8 +664,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   targetTile: {
-    width: TILE_SIZE,
-    height: TILE_SIZE + 6,
     borderRadius: 12,
     borderWidth: 2,
     justifyContent: 'center',
@@ -684,8 +688,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   poolTile: {
-    width: TILE_SIZE + 4,
-    height: TILE_SIZE + 10,
     borderRadius: 14,
     borderWidth: 2,
     justifyContent: 'center',

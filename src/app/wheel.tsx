@@ -4,15 +4,28 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { getQuests, Quest, claimQuestReward, getSpins, addSpins } from '../utils/quests';
 import { getCoins, setCoins as updateCoinsStorage, getMysteryChestStatus, claimMysteryChest } from '../utils/storage';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { showAlert } from '../utils/alert';
+import { showRewardedAd } from '../utils/rewardedHelper';
 
 const PRIZES = [50, 10, 100, 5, 200, 20, 500, 0];
+// Weighted probabilities (sum = 100): big prizes are rare!
+const PRIZE_WEIGHTS = [8, 22, 3.8, 28, 1.7, 14, 0.5, 22];
 const SEGMENT_ANGLE = 360 / PRIZES.length;
+
+function pickWeightedPrizeIndex(): number {
+  const total = PRIZE_WEIGHTS.reduce((sum, w) => sum + w, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < PRIZE_WEIGHTS.length; i++) {
+    r -= PRIZE_WEIGHTS[i];
+    if (r <= 0) return i;
+  }
+  return PRIZE_WEIGHTS.length - 1;
+}
 
 export default function WheelScreen() {
   const router = useRouter();
@@ -100,8 +113,8 @@ export default function WheelScreen() {
     await addSpins(-1);
     setSpins(s => s - 1);
 
-    // Random prize
-    const prizeIndex = Math.floor(Math.random() * PRIZES.length);
+    // Weighted random prize (big prizes have low probability)
+    const prizeIndex = pickWeightedPrizeIndex();
     const prize = PRIZES[prizeIndex];
     
     // Calculate rotation
@@ -139,9 +152,18 @@ export default function WheelScreen() {
     outputRange: ['0deg', '360deg']
   });
 
+  const handleWatchAdForSpin = () => {
+    showRewardedAd(async () => {
+      await addSpins(1);
+      setSpins(s => s + 1);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      showAlert('გილოცავთ!', 'დაგერიცხათ +1 ბორბლის ბილეთი 🎟️');
+    });
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? "light" : "dark"} />
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground }]}>
         <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
           <Text style={[styles.backButtonText, { color: activeColors.text }]}>←</Text>
@@ -212,6 +234,15 @@ export default function WheelScreen() {
             disabled={spinning || spins <= 0}
           >
             <Text style={styles.spinButtonText}>დატრიალება ({spins} 🎟️)</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.adSpinButton}
+            onPress={handleWatchAdForSpin}
+            disabled={spinning}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.adSpinButtonText}>🎬 რეკლამის ყურება (+1 🎟️)</Text>
           </TouchableOpacity>
 
           {wonPrize !== null && wonPrize > 0 && (
@@ -304,7 +335,7 @@ const styles = StyleSheet.create({
   },
   spinIcon: { fontSize: 14, marginRight: 4 },
   spinText: { fontSize: 14, fontWeight: 'bold', color: '#D9480F' },
-  content: { padding: 20 },
+  content: { padding: 20, width: '100%', maxWidth: 640, alignSelf: 'center' },
   sectionTitle: { fontSize: 20, fontWeight: '900', marginBottom: 15 },
   
   wheelSection: {
@@ -436,6 +467,20 @@ const styles = StyleSheet.create({
   claimButtonText: { color: 'white', fontWeight: 'bold', fontSize: 13 },
   claimedBadge: {
     paddingHorizontal: 15, paddingVertical: 8, borderRadius: 8, backgroundColor: '#F1F3F5',
+  },
+  adSpinButton: {
+    marginTop: 10,
+    backgroundColor: '#FFF4E6',
+    borderWidth: 1.5,
+    borderColor: '#FF922B',
+    paddingHorizontal: 22,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  adSpinButtonText: {
+    color: '#D9480F',
+    fontSize: 14,
+    fontWeight: '800',
   },
   claimedText: { color: '#ADB5BD', fontWeight: 'bold', fontSize: 13 },
   pendingBadge: {

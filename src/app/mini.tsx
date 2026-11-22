@@ -8,18 +8,26 @@ import ConfettiCannon from 'react-native-confetti-cannon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MINI_CROSSWORDS, MiniCrossword, MiniWord } from '../data/miniCrosswords';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
 import { getCoins, setCoins as updateCoinsStorage } from '../utils/storage';
 import Keyboard from '../components/Keyboard';
 
 const MINI_PB_PREFIX = '@crossword_mini_pb_';
 
+const GEORGIAN_LETTERS_SET = new Set('აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ'.split(''));
+const EN_TO_KA: Record<string, string> = {
+  a: 'ა', b: 'ბ', g: 'გ', d: 'დ', e: 'ე', v: 'ვ', z: 'ზ', t: 'თ', i: 'ი',
+  k: 'კ', l: 'ლ', m: 'მ', n: 'ნ', o: 'ო', p: 'პ', j: 'ჟ', r: 'რ', s: 'ს',
+  u: 'უ', f: 'ფ', q: 'ქ', y: 'ყ', c: 'ც', w: 'წ', x: 'ხ', h: 'ჰ',
+  R: 'ღ', S: 'შ', C: 'ჩ', Z: 'ძ', T: 'თ', W: 'ჭ', J: 'ჟ',
+};
+
 export default function MiniCrosswordScreen() {
   const router = useRouter();
   const { currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
-  const isDark = currentTheme === 'dark';
+  const isDark = isDarkThemeId(currentTheme);
   const { width } = useWindowDimensions();
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -145,7 +153,7 @@ export default function MiniCrosswordScreen() {
     }
 
     // Reward coins
-    const coinsReward = newRec ? 30 : 15;
+    const coinsReward = newRec ? 15 : 8;
     const currentCoins = await getCoins();
     await updateCoinsStorage(currentCoins + coinsReward);
 
@@ -329,6 +337,45 @@ export default function MiniCrosswordScreen() {
       }
     }
   }, [selectedCell, activeWord, isWon, userInputs, selectedDirection]);
+
+  // Physical keyboard support on web
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isWon) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (selectedCell) handleCellSelect(selectedCell.row, selectedCell.col);
+      } else if (e.key === 'ArrowRight' && selectedCell && grid[`${selectedCell.row}-${selectedCell.col + 1}`]?.isPartOfWord) {
+        e.preventDefault();
+        handleCellSelect(selectedCell.row, selectedCell.col + 1);
+      } else if (e.key === 'ArrowLeft' && selectedCell && grid[`${selectedCell.row}-${selectedCell.col - 1}`]?.isPartOfWord) {
+        e.preventDefault();
+        handleCellSelect(selectedCell.row, selectedCell.col - 1);
+      } else if (e.key === 'ArrowDown' && selectedCell && grid[`${selectedCell.row + 1}-${selectedCell.col}`]?.isPartOfWord) {
+        e.preventDefault();
+        handleCellSelect(selectedCell.row + 1, selectedCell.col);
+      } else if (e.key === 'ArrowUp' && selectedCell && grid[`${selectedCell.row - 1}-${selectedCell.col}`]?.isPartOfWord) {
+        e.preventDefault();
+        handleCellSelect(selectedCell.row - 1, selectedCell.col);
+      } else if (GEORGIAN_LETTERS_SET.has(e.key)) {
+        e.preventDefault();
+        handleKeyPress(e.key);
+      } else if (EN_TO_KA[e.key]) {
+        e.preventDefault();
+        handleKeyPress(EN_TO_KA[e.key]);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isWon, selectedCell, grid, handleBackspace, handleKeyPress, handleCellSelect]);
 
   // Calculate 5x5 cell size
   const maxBoardWidth = Math.min(width - 32, 380);

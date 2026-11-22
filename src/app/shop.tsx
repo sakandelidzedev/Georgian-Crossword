@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useAppStore } from '../store/useAppStore';
-import { Themes, ThemeId } from '../theme';
+import { Themes, ThemeId, isDarkThemeId } from '../theme';
 import { getCoins, setCoins as updateCoinsStorage, getStreakFreezes, setStreakFreezes, getSkipPasses, setSkipPasses } from '../utils/storage';
 import * as Haptics from 'expo-haptics';
 import { showAlert, showConfirm } from '../utils/alert';
@@ -118,7 +118,7 @@ export default function ShopScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? "light" : "dark"} />
       
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground }]}>
         <TouchableOpacity style={[styles.backButton, { borderColor: activeColors.cellBorder }]} onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }}>
@@ -199,7 +199,7 @@ export default function ShopScreen() {
                   ) : isUnlocked ? (
                     <Text style={[styles.statusText, { color: theme.colors.text }]}>გახსნილი</Text>
                   ) : (
-                    <Text style={[styles.statusText, { color: '#FA5252' }]}>🔒 {theme.price} 💰</Text>
+                    <Text style={[styles.statusText, { color: themeId === 'dark' ? '#FF8787' : '#E03131', fontWeight: '800' }]}>🔒 {theme.price} 💰</Text>
                   )}
                 </View>
               </TouchableOpacity>
@@ -263,6 +263,9 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   sectionTitle: {
     fontSize: 18,

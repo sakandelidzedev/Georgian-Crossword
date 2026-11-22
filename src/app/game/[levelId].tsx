@@ -6,9 +6,10 @@ import { StatusBar } from 'expo-status-bar';
 import CrosswordGrid from '../../components/CrosswordGrid';
 import Keyboard from '../../components/Keyboard';
 import { getAllLevels, getDailyLevel, getLevelById, CrosswordWord, CrosswordLevel } from '../../data/crosswords';
-import { unlockLevel, saveLevelStars, getCoins, setCoins as updateCoinsStorage, getLevelStars, getSavedBoardState, saveBoardState, getSavedTime, saveTime, updateStats } from '../../utils/storage';
+import { unlockLevel, saveLevelStars, getCoins, setCoins as updateCoinsStorage, getLevelStars, getSavedBoardState, saveBoardState, getSavedTime, saveTime, updateStats, getSkipPasses, setSkipPasses, getUnlockedCards, unlockCard } from '../../utils/storage';
+import { COLLECTIBLE_CARDS } from '../../data/collectibles';
 import { useAppStore } from '../../store/useAppStore';
-import { Themes } from '../../theme';
+import { Themes, isDarkThemeId } from '../../theme';
 import * as Haptics from 'expo-haptics';
 import { interstitial, AdEventType } from '../../utils/ads';
 import ConfettiCannon from 'react-native-confetti-cannon';
@@ -16,8 +17,9 @@ import { playCorrectWord, playLevelWin } from '../../utils/audio';
 import FactModal from '../../components/FactModal';
 import { DICTIONARY } from '../../data/dictionary';
 import { updateQuestProgress } from '../../utils/quests';
-import { showAlert } from '../../utils/alert';
+import { showAlert, showConfirm } from '../../utils/alert';
 import ShareCardModal from '../../components/ShareCardModal';
+import { showRewardedAd } from '../../utils/rewardedHelper';
 
 const GEORGIAN_CHARS = 'აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ';
 const GEORGIAN_LETTERS_SET = new Set(GEORGIAN_CHARS.split(''));
@@ -73,8 +75,11 @@ export default function GameScreen() {
   const [isWon, setIsWon] = useState(false);
   const [showWinModal, setShowWinModal] = useState(false);
   const [showFactModal, setShowFactModal] = useState(false);
+  const [showCluesModal, setShowCluesModal] = useState(false);
+  const [skipPasses, setSkipPassesState] = useState(0);
+  const [rewardDoubled, setRewardDoubled] = useState(false);
   const [factData, setFactData] = useState<{word: string, clue: string, fact?: string} | null>(null);
-  const [winData, setWinData] = useState({ stars: 0, coins: 0, time: 0, nextLevelId: '', title: '' });
+  const [winData, setWinData] = useState({ stars: 0, coins: 0, time: 0, nextLevelId: '', title: '', unlockedCardName: '' });
 
   const allowedLetters = useMemo(() => {
     const letters = new Set<string>();
@@ -255,14 +260,15 @@ export default function GameScreen() {
     
     if (selectedCell?.row === row && selectedCell?.col === col) {
       const newDir = selectedDirection === 'across' ? 'down' : 'across';
-      setSelectedDirection(newDir);
-      
       const newWord = level.words.find(w => {
         if (w.direction !== newDir) return false;
         if (w.direction === 'across') return row === w.row && col >= w.col && col < w.col + w.word.length;
         return col === w.col && row >= w.row && row < w.row + w.word.length;
       });
-      if (newWord) setActiveWord(newWord);
+      if (newWord) {
+        setSelectedDirection(newDir);
+        setActiveWord(newWord);
+      }
     } else {
       setSelectedCell({ row, col });
       const wordInDir = level.words.find(w => {
@@ -323,14 +329,14 @@ export default function GameScreen() {
     // level.id is usually "category-index", e.g., "geography-1"
     const category = level.id.split('-')[0];
     await updateQuestProgress('levels', 1, category);
-    await updateQuestProgress('time', timeSeconds);
     
-    let coinReward = stars === 3 ? 15 : stars === 2 ? 10 : 5;
+    let coinReward = stars === 3 ? 10 : stars === 2 ? 6 : 3;
     if (level.id.startsWith('daily-')) {
-      coinReward = 50;
+      coinReward = 30;
     }
 
     let titleEarned = '';
+    let unlockedCardName = '';
     if (isNewLevel) {
       const newTotal = Object.keys(oldStarsMap).length + 1;
       if (newTotal === 10) titleEarned = '🔍 მაძიებელი';
@@ -338,7 +344,20 @@ export default function GameScreen() {
       else if (newTotal === 100) titleEarned = '🦉 გენიოსი';
       
       if (titleEarned) {
-        coinReward += 100; // Bonus for reaching a new rank!
+        coinReward += 50; // Bonus for reaching a new rank!
+      }
+
+      // Every 5th newly completed crossword rewards a free Heritage Album card!
+      if (newTotal % 5 === 0) {
+        try {
+          const ownedIds = new Set(await getUnlockedCards());
+          const lockedCards = COLLECTIBLE_CARDS.filter(c => !ownedIds.has(c.id));
+          if (lockedCards.length > 0) {
+            const giftCard = lockedCards[Math.floor(Math.random() * lockedCards.length)];
+            await unlockCard(giftCard.id);
+            unlockedCardName = `${giftCard.icon} ${giftCard.title}`;
+          }
+        } catch {}
       }
     }
 
@@ -352,12 +371,14 @@ export default function GameScreen() {
       await unlockLevel(nextLevelId);
     }
     
+    setRewardDoubled(false);
     setWinData({ 
       stars, 
       coins: coinReward, 
       time: timeSeconds,
       nextLevelId, 
-      title: titleEarned 
+      title: titleEarned,
+      unlockedCardName,
     });
     setShowWinModal(true);
   }, [level.id, userInputs, timeSeconds, allLevels, coins]);
@@ -382,13 +403,14 @@ export default function GameScreen() {
     }
   }, [level.words, handleWin]);
 
-  const handleKeyPress = useCallback((key: string) => {
-    if (!selectedCell || !activeWord || isWon) return;
+  const handleKeyPress = useCallback((key: string, cellOverride?: { row: number; col: number }) => {
+    const targetCell = cellOverride || selectedCell;
+    if (!targetCell || !activeWord || isWon) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (errorCells.size > 0) setErrorCells(new Set());
     
-    const keyStr = `${selectedCell.row}-${selectedCell.col}`;
-    const locked = isCellLocked(selectedCell.row, selectedCell.col);
+    const keyStr = `${targetCell.row}-${targetCell.col}`;
+    const locked = isCellLocked(targetCell.row, targetCell.col);
     
     let newInputs = userInputs;
     if (!locked) {
@@ -396,8 +418,8 @@ export default function GameScreen() {
       setUserInputs(newInputs);
     }
 
-    let nextRow = selectedCell.row;
-    let nextCol = selectedCell.col;
+    let nextRow = targetCell.row;
+    let nextCol = targetCell.col;
     let foundNext = false;
 
     if (selectedDirection === 'across') {
@@ -622,6 +644,67 @@ export default function GameScreen() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isWon, selectedCell, handleBackspace, navigateClue, handleCellSelected, handleKeyPress, level]);
 
+  const promptAdForCoins = (needed: number, itemLabel: string) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    showConfirm(
+      "არასაკმარისი მონეტა",
+      `${itemLabel}-სთვის გჭირდებათ ${needed} 💰 (გაქვთ ${coins} 💰).\nგსურთ უყუროთ რეკლამას და მიიღოთ +50 💰?`,
+      () => {
+        showRewardedAd(async () => {
+          const current = await getCoins();
+          const updated = current + 50;
+          setCoins(updated);
+          await updateCoinsStorage(updated);
+          showAlert("გილოცავთ!", "დაგერიცხათ +50 მონეტა 🎉");
+        });
+      },
+      "🎬 ნახე (+50 💰)",
+      "გაუქმება"
+    );
+  };
+
+  useEffect(() => {
+    getSkipPasses().then(setSkipPassesState);
+  }, [level.id]);
+
+  const handleUseSkipPass = () => {
+    if (isWon || skipPasses <= 0) return;
+    const currentIndex = allLevels.findIndex(l => l.id === level.id);
+    const nextLvl = currentIndex >= 0 && currentIndex < allLevels.length - 1 ? allLevels[currentIndex + 1] : null;
+    if (!nextLvl) {
+      showAlert("ყურადღება", "ეს ბოლო დონეა ან დღის კროსვორდია — გამოტოვება შეუძლებელია.");
+      return;
+    }
+    showConfirm(
+      "დონის გამოტოვება ⏩",
+      `გამოვიყენოთ 1 Skip Pass (მარაგში: ${skipPasses}) და გადავიდეთ შემდეგ დონეზე?`,
+      async () => {
+        const remaining = skipPasses - 1;
+        setSkipPassesState(remaining);
+        await setSkipPasses(remaining);
+        await unlockLevel(nextLvl.id);
+        router.replace(`/game/${nextLvl.id}`);
+      },
+      "გამოტოვება ⏩",
+      "გაუქმება"
+    );
+  };
+
+  const handleDoubleWinReward = () => {
+    if (rewardDoubled || winData.coins <= 0) return;
+    showRewardedAd(async () => {
+      const bonus = winData.coins;
+      const current = await getCoins();
+      const updated = current + bonus;
+      setCoins(updated);
+      await updateCoinsStorage(updated);
+      setRewardDoubled(true);
+      setWinData(prev => ({ ...prev, coins: prev.coins * 2 }));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      showAlert("გაორმაგდა! 🎉", `დამატებით დაგერიცხათ +${bonus} მონეტა 💰`);
+    });
+  };
+
   const useHint = async () => {
     if (!selectedCell || !activeWord || isWon) return;
 
@@ -667,28 +750,26 @@ export default function GameScreen() {
       return;
     }
 
-    if (coins < 10) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      showAlert("არასაკმარისი მონეტა", "მინიშნებისთვის გჭირდებათ 10 მონეტა.");
+    if (coins < 15) {
+      promptAdForCoins(15, "ასოს მინიშნები");
       return;
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const newCoins = coins - 10;
+    const newCoins = coins - 15;
     setCoins(newCoins);
     await updateCoinsStorage(newCoins);
 
     setSelectedCell({ row: targetRow, col: targetCol });
-    handleKeyPress(targetLetter);
+    handleKeyPress(targetLetter, { row: targetRow, col: targetCol });
   };
 
   const useMagnifier = async () => {
     if (!selectedCell || !activeWord || isWon) return;
     if (completedWords.has(activeWord.id)) return;
 
-    if (coins < 5) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      showAlert("არასაკმარისი მონეტა", "ლუპისთვის გჭირდებათ 5 მონეტა.");
+    if (coins < 10) {
+      promptAdForCoins(10, "ლუპი");
       return;
     }
 
@@ -715,7 +796,7 @@ export default function GameScreen() {
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const newCoins = coins - 5;
+    const newCoins = coins - 10;
     setCoins(newCoins);
     await updateCoinsStorage(newCoins);
 
@@ -730,9 +811,8 @@ export default function GameScreen() {
   const useBomb = async () => {
     if (!activeWord || isWon) return;
     if (completedWords.has(activeWord.id)) return;
-    if (coins < 15) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      showAlert("არასაკმარისი მონეტა", "ბომბისთვის გჭირდებათ 15 მონეტა.");
+    if (coins < 25) {
+      promptAdForCoins(25, "ბომბი");
       return;
     }
     
@@ -745,7 +825,7 @@ export default function GameScreen() {
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const newCoins = coins - 15;
+    const newCoins = coins - 25;
     setCoins(newCoins);
     await updateCoinsStorage(newCoins);
 
@@ -760,14 +840,13 @@ export default function GameScreen() {
     if (!selectedCell || !activeWord || isWon) return;
     if (completedWords.has(activeWord.id)) return;
     
-    if (coins < 50) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      showAlert("არასაკმარისი მონეტა", "ჯადოსნური ჯოხისთვის გჭირდებათ 50 მონეტა.");
+    if (coins < 75) {
+      promptAdForCoins(75, "ჯადოსნური ჯოხი");
       return;
     }
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const newCoins = coins - 50;
+    const newCoins = coins - 75;
     setCoins(newCoins);
     await updateCoinsStorage(newCoins);
 
@@ -909,28 +988,48 @@ export default function GameScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? "light" : "dark"} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? "light" : "dark"} />
       
-      <View style={[styles.header, { backgroundColor: theme.headerBackground }]}>
-        <TouchableOpacity style={[styles.backButton, { borderColor: theme.cellBorder }]} onPress={() => router.replace('/')}>
+      <View style={[styles.header, { backgroundColor: theme.headerBackground, borderBottomColor: theme.cellBorder }]}>
+        <TouchableOpacity style={[styles.backButton, { backgroundColor: theme.background, borderColor: theme.cellBorder }]} onPress={() => router.replace('/')}>
           <Text style={[styles.backButtonText, { color: theme.text }]}>←</Text>
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <Text style={[styles.headerTitle, { color: theme.text }]}>დონე {level.levelNumber}</Text>
+          <Text style={[styles.headerTitle, { color: theme.text }]}>
+            {level.id.startsWith('daily-') ? '⭐ დღის კროსვორდი' : `დონე ${level.levelNumber}`}
+          </Text>
           <View style={[styles.timerContainer, { borderColor: theme.cellBorder, backgroundColor: theme.keyboardBackground }]}>
             <Text style={[styles.timerText, { color: theme.text }]}>⏱️ {formatTime(timeSeconds)}</Text>
           </View>
         </View>
 
-        <View style={styles.coinBadge}>
-          <Text style={styles.coinIcon}>💰</Text>
-          <Text style={styles.coinText}>{coins}</Text>
+        <View style={styles.headerRight}>
+          {skipPasses > 0 && !isWon && !level.id.startsWith('daily-') && (
+            <TouchableOpacity
+              style={[styles.cluesListBtn, { backgroundColor: '#E7F5FF', borderColor: '#74C0FC' }]}
+              onPress={handleUseSkipPass}
+              activeOpacity={0.75}
+            >
+              <Text style={styles.cluesListBtnIcon}>⏩</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={[styles.cluesListBtn, { backgroundColor: theme.background, borderColor: theme.cellBorder }]}
+            onPress={() => setShowCluesModal(true)}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.cluesListBtnIcon}>📋</Text>
+          </TouchableOpacity>
+          <View style={styles.coinBadge}>
+            <Text style={styles.coinIcon}>💰</Text>
+            <Text style={styles.coinText}>{coins}</Text>
+          </View>
         </View>
       </View>
 
-      <View style={styles.clueContainer}>
-        <TouchableOpacity style={styles.arrowButton} onPress={() => navigateClue(-1)}>
-          <Text style={styles.arrowText}>◀</Text>
+      <View style={[styles.clueContainer, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder, borderLeftColor: theme.primary }]}>
+        <TouchableOpacity style={[styles.arrowButton, { backgroundColor: theme.background }]} onPress={() => navigateClue(-1)}>
+          <Text style={[styles.arrowText, { color: theme.text }]}>‹</Text>
         </TouchableOpacity>
         
         <TouchableOpacity 
@@ -959,23 +1058,23 @@ export default function GameScreen() {
           ]}>{activeWord?.clue || ''}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.arrowButton} onPress={() => navigateClue(1)}>
-          <Text style={styles.arrowText}>▶</Text>
+        <TouchableOpacity style={[styles.arrowButton, { backgroundColor: theme.background }]} onPress={() => navigateClue(1)}>
+          <Text style={[styles.arrowText, { color: theme.text }]}>›</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.actionsContainer}>
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#E7F5FF', borderColor: '#339AF0' }]} onPress={useHint}>
-          <Text style={[styles.actionBtnText, { color: '#1864AB' }]}>💡 ასო (10)</Text>
+          <Text style={[styles.actionBtnText, { color: '#1864AB' }]} numberOfLines={1} adjustsFontSizeToFit>💡 ასო (15)</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FFF4E6', borderColor: '#FF922B' }]} onPress={useMagnifier}>
-          <Text style={[styles.actionBtnText, { color: '#D9480F' }]}>🔍 ლუპა (5)</Text>
+          <Text style={[styles.actionBtnText, { color: '#D9480F' }]} numberOfLines={1} adjustsFontSizeToFit>🔍 ლუპა (10)</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FFF5F5', borderColor: '#FF8787' }]} onPress={useBomb}>
-          <Text style={[styles.actionBtnText, { color: '#E03131' }]}>💣 ბომბი (15)</Text>
+          <Text style={[styles.actionBtnText, { color: '#E03131' }]} numberOfLines={1} adjustsFontSizeToFit>💣 ბომბი (25)</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#7950F2', borderColor: '#6741D9' }]} onPress={useMagicWand}>
-          <Text style={[styles.actionBtnText, { color: '#FFFFFF' }]}>🪄 სიტყვა (50)</Text>
+        <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#7950F2', borderColor: '#6741D9', flex: 1.22 }]} onPress={useMagicWand}>
+          <Text style={[styles.actionBtnText, { color: '#FFFFFF' }]} numberOfLines={1} adjustsFontSizeToFit>🪄 სიტყვა (75)</Text>
         </TouchableOpacity>
         {isWon && (
           <TouchableOpacity style={[styles.actionBtn, { backgroundColor: '#FFF9DB', borderColor: '#FAB005' }]} onPress={replayLevel}>
@@ -1089,12 +1188,34 @@ export default function GameScreen() {
               </View>
             ) : null}
 
+            {winData.unlockedCardName ? (
+              <View style={{ backgroundColor: '#EDF2FF', borderWidth: 1, borderColor: '#748FFC', padding: 10, borderRadius: 10, marginBottom: 10, width: '100%' }}>
+                <Text style={{ fontSize: 12, color: '#3B5BDB', fontWeight: '800', textAlign: 'center' }}>
+                  🎴 საჩუქარი ბარათი ალბომში!
+                </Text>
+                <Text style={{ fontSize: 15, color: '#364FC7', fontWeight: '900', textAlign: 'center', marginTop: 2 }}>
+                  {winData.unlockedCardName}
+                </Text>
+              </View>
+            ) : null}
+
             <Text style={styles.modalTime}>დრო: {formatTime(timeSeconds)}</Text>
             
             <View style={styles.modalRewardBox}>
               <Text style={styles.modalRewardText}>ჯილდო:</Text>
               <Text style={styles.modalRewardAmount}>+{winData.coins} 💰</Text>
             </View>
+
+            {!rewardDoubled && winData.coins > 0 && (
+              <TouchableOpacity
+                style={[styles.modalBtnPrimary, { backgroundColor: '#F59F00', marginBottom: 10, width: '100%', flex: 0 }]}
+                onPress={handleDoubleWinReward}
+              >
+                <Text style={[styles.modalBtnPrimaryText, { color: '#FFFFFF' }]}>
+                  🎬 გააორმაგე ჯილდო (+{winData.coins} 💰)
+                </Text>
+              </TouchableOpacity>
+            )}
 
             <View style={styles.modalButtons}>
               <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => {
@@ -1149,6 +1270,81 @@ export default function GameScreen() {
           onClose={() => setShowFactModal(false)}
         />
       )}
+
+      {/* ALL CLUES LIST MODAL */}
+      <Modal
+        visible={showCluesModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowCluesModal(false)}
+      >
+        <View style={styles.cluesModalOverlay}>
+          <View style={[styles.cluesModalCard, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}>
+            <View style={[styles.cluesModalHeader, { borderBottomColor: theme.cellBorder }]}>
+              <Text style={[styles.cluesModalTitle, { color: theme.text }]}>
+                📋 კითხვების სია ({completedWords.size}/{level.words.length})
+              </Text>
+              <TouchableOpacity
+                style={[styles.cluesCloseBtn, { backgroundColor: theme.background }]}
+                onPress={() => setShowCluesModal(false)}
+              >
+                <Text style={[styles.cluesCloseText, { color: theme.text }]}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 12 }}>
+              {(['across', 'down'] as const).map((dir) => {
+                const dirWords = level.words
+                  .filter(w => w.direction === dir)
+                  .sort((a, b) => a.number - b.number);
+                if (dirWords.length === 0) return null;
+                return (
+                  <View key={dir} style={{ marginTop: 12 }}>
+                    <Text style={[styles.cluesSectionLabel, { color: theme.primary }]}>
+                      {dir === 'across' ? '→ თარაზულად' : '↓ შვეულად'}
+                    </Text>
+                    {dirWords.map((w) => {
+                      const isDone = completedWords.has(w.id);
+                      const isCurrent = activeWord?.id === w.id;
+                      return (
+                        <TouchableOpacity
+                          key={w.id}
+                          style={[
+                            styles.clueRowItem,
+                            {
+                              backgroundColor: isCurrent ? theme.cellActive : theme.background,
+                              borderColor: isCurrent ? theme.primary : theme.cellBorder,
+                            },
+                          ]}
+                          onPress={() => {
+                            selectWord(w);
+                            setShowCluesModal(false);
+                          }}
+                          activeOpacity={0.75}
+                        >
+                          <View style={[styles.clueRowNum, { backgroundColor: isDone ? '#40C057' : theme.primary }]}>
+                            <Text style={styles.clueRowNumText}>{isDone ? '✓' : w.number}</Text>
+                          </View>
+                          <Text
+                            style={[
+                              styles.clueRowText,
+                              { color: theme.text },
+                              isDone && { textDecorationLine: 'line-through', opacity: 0.55 },
+                            ]}
+                          >
+                            {w.clue}
+                          </Text>
+                          <Text style={styles.clueRowLen}>{w.word.length} ასო</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
 
     </SafeAreaView>
@@ -1208,6 +1404,100 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 11,
   },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  cluesListBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cluesListBtnIcon: {
+    fontSize: 15,
+  },
+  cluesModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  cluesModalCard: {
+    width: '100%',
+    maxWidth: 560,
+    maxHeight: '78%',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderWidth: 1,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 20,
+  },
+  cluesModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+  },
+  cluesModalTitle: {
+    fontSize: 17,
+    fontWeight: '900',
+  },
+  cluesCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cluesCloseText: {
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  cluesSectionLabel: {
+    fontSize: 13,
+    fontWeight: '900',
+    marginBottom: 8,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  clueRowItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 11,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 7,
+    gap: 10,
+  },
+  clueRowNum: {
+    width: 24,
+    height: 24,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clueRowNumText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  clueRowText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
+    lineHeight: 19,
+  },
+  clueRowLen: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#868E96',
+  },
   coinBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1230,53 +1520,64 @@ const styles = StyleSheet.create({
   actionsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    marginBottom: 5,
-    marginTop: 5,
+    paddingHorizontal: 10,
+    marginBottom: 6,
+    marginTop: 6,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   actionBtn: {
     backgroundColor: '#FFF5F5',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 15,
+    paddingHorizontal: 3,
+    paddingVertical: 7,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#FFC9C9',
     flex: 1,
-    marginHorizontal: 4,
+    marginHorizontal: 2,
   },
   actionBtnText: {
     color: '#FA5252',
-    fontWeight: '700',
-    fontSize: 10,
+    fontWeight: '800',
+    fontSize: 10.5,
   },
   clueContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    marginHorizontal: 20,
-    borderRadius: 12,
+    width: '94%',
+    maxWidth: 616,
+    alignSelf: 'center',
+    borderRadius: 14,
     marginTop: 10,
-    marginBottom: 5,
-    minHeight: 65,
+    marginBottom: 4,
+    paddingHorizontal: 8,
+    minHeight: 64,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
     elevation: 2,
     borderWidth: 1,
+    borderLeftWidth: 4,
     borderColor: '#E9ECEF',
   },
   arrowButton: {
-    padding: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },
   arrowText: {
     color: '#868E96',
-    fontSize: 16,
+    fontSize: 20,
+    fontWeight: '700',
+    lineHeight: 22,
   },
   clueContent: {
     flex: 1,

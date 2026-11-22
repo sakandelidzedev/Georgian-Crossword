@@ -3,7 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'r
 import Animated, { useSharedValue, useAnimatedStyle, withSequence, withTiming, withRepeat } from 'react-native-reanimated';
 import { CrosswordLevel } from '../data/crosswords';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 
 interface Cell {
   row: number;
@@ -75,7 +75,12 @@ const GridCell = React.memo(({
           borderBottomColor: barrierColor,
           zIndex: 2,
         },
-        isSelected && { backgroundColor: '#FFF3BF', borderColor: '#FCC419', borderWidth: 2, zIndex: 5 },
+        isSelected && {
+          backgroundColor: isDark ? '#5C4B16' : '#FFE066',
+          borderColor: '#F08C00',
+          borderWidth: 2,
+          zIndex: 5,
+        },
         isError && { backgroundColor: '#FFF5F5', borderColor: '#FA5252', borderWidth: 2, zIndex: 6 }
       ]}
       activeOpacity={0.7}
@@ -150,7 +155,7 @@ const CrosswordGrid = React.memo(({
   const popAnimation = useSharedValue(1);
   const { currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
-  const isDark = currentTheme === 'dark';
+  const isDark = isDarkThemeId(currentTheme);
   const { width, height } = useWindowDimensions();
 
   useEffect(() => {
@@ -390,6 +395,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#CED4DA',
+    borderRadius: 3,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: -1,

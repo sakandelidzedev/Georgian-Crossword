@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import ConfettiCannon from 'react-native-confetti-cannon';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { useAppStore } from '../store/useAppStore';
 import { WORD_SEARCH_THEMES, WordSearchTheme, generateWordSearchGrid, GeneratedWordSearch, PlacedWord } from '../data/wordSearchWords';
 import { getCoins, setCoins as updateCoinsStorage, getWordSearchCompletedThemes, markWordSearchThemeCompleted, updateStats } from '../utils/storage';
@@ -35,6 +35,10 @@ export default function WordSearchScreen() {
   
   const [startCell, setStartCell] = useState<{ row: number; col: number } | null>(null);
   const [hoverPath, setHoverPath] = useState<{ row: number; col: number }[]>([]);
+  const isDraggingRef = useRef(false);
+  const dragStartRef = useRef<{ row: number; col: number } | null>(null);
+  const dragEndRef = useRef<{ row: number; col: number } | null>(null);
+  const suppressNextPressRef = useRef(false);
 
   const [isWon, setIsWon] = useState<boolean>(false);
   const [showWinModal, setShowWinModal] = useState<boolean>(false);
@@ -92,8 +96,104 @@ export default function WordSearchScreen() {
     return hoverPath.some(pt => pt.row === row && pt.col === col);
   }, [hoverPath]);
 
+  const computeLinePath = (start: { row: number; col: number }, end: { row: number; col: number }) => {
+    const dRow = end.row - start.row;
+    const dCol = end.col - start.col;
+    const isHorizontal = dRow === 0 && dCol !== 0;
+    const isVertical = dCol === 0 && dRow !== 0;
+    const isDiagonal = Math.abs(dRow) === Math.abs(dCol) && dRow !== 0;
+    if (!isHorizontal && !isVertical && !isDiagonal) return null;
+
+    const stepRow = dRow === 0 ? 0 : dRow > 0 ? 1 : -1;
+    const stepCol = dCol === 0 ? 0 : dCol > 0 ? 1 : -1;
+    const length = Math.max(Math.abs(dRow), Math.abs(dCol)) + 1;
+    const path: { row: number; col: number }[] = [];
+    for (let i = 0; i < length; i++) {
+      path.push({ row: start.row + i * stepRow, col: start.col + i * stepCol });
+    }
+    return path;
+  };
+
+  const evaluatePath = useCallback((start: { row: number; col: number }, end: { row: number; col: number }) => {
+    if (isWon || !gameData) return false;
+    const path = computeLinePath(start, end);
+    if (!path) return false;
+
+    const selectedLetters = path.map(pt => gameData.grid[pt.row][pt.col]).join('');
+    const reversedLetters = selectedLetters.split('').reverse().join('');
+
+    const matched = gameData.placedWords.find(pw =>
+      !foundWords.has(pw.word) && (pw.word === selectedLetters || pw.word === reversedLetters)
+    );
+
+    if (matched) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      playCorrectWord();
+      const nextFoundWords = new Set(foundWords);
+      nextFoundWords.add(matched.word);
+      setFoundWords(nextFoundWords);
+
+      const colorIndex = foundPaths.length % PATH_COLORS.length;
+      setFoundPaths(prev => [...prev, { path, color: PATH_COLORS[colorIndex] }]);
+
+      updateQuestProgress('words', 1);
+      updateStats({ wordsGuessed: 1 });
+
+      if (nextFoundWords.size === gameData.placedWords.length) {
+        setIsWon(true);
+        playLevelWin();
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        markWordSearchThemeCompleted(theme.id);
+        setCompletedThemes(prev => [...prev, theme.id]);
+
+        getCoins().then(async c => {
+          const reward = 15;
+          const newCoins = c + reward;
+          setCoins(newCoins);
+          await updateCoinsStorage(newCoins);
+        });
+
+        setTimeout(() => {
+          setShowWinModal(true);
+        }, 600);
+      }
+    } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+
+    setStartCell(null);
+    setHoverPath([]);
+    return true;
+  }, [isWon, gameData, foundWords, foundPaths.length, theme.id]);
+
+  // Web pointer drag end listener
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const handlePointerUp = () => {
+      if (!isDraggingRef.current) return;
+      isDraggingRef.current = false;
+      const start = dragStartRef.current;
+      const end = dragEndRef.current;
+      dragStartRef.current = null;
+      dragEndRef.current = null;
+      if (start && end && (start.row !== end.row || start.col !== end.col)) {
+        suppressNextPressRef.current = true;
+        if (!evaluatePath(start, end)) {
+          setStartCell(null);
+          setHoverPath([]);
+        }
+      }
+    };
+    window.addEventListener('pointerup', handlePointerUp);
+    return () => window.removeEventListener('pointerup', handlePointerUp);
+  }, [evaluatePath]);
+
   // Handle cell click (2-step selection: tap start, tap end)
   const handleCellPress = (row: number, col: number) => {
+    if (suppressNextPressRef.current) {
+      suppressNextPressRef.current = false;
+      return;
+    }
     if (isWon || !gameData) return;
     playClick();
 
@@ -102,82 +202,11 @@ export default function WordSearchScreen() {
       setHoverPath([{ row, col }]);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } else {
-      // Calculate path from start to this cell
-      const dRow = row - startCell.row;
-      const dCol = col - startCell.col;
-
-      const stepRow = dRow === 0 ? 0 : dRow > 0 ? 1 : -1;
-      const stepCol = dCol === 0 ? 0 : dCol > 0 ? 1 : -1;
-
-      // Must be purely horizontal, vertical, or 45-deg diagonal
-      const isHorizontal = dRow === 0 && dCol !== 0;
-      const isVertical = dCol === 0 && dRow !== 0;
-      const isDiagonal = Math.abs(dRow) === Math.abs(dCol) && dRow !== 0;
-
-      if (!isHorizontal && !isVertical && !isDiagonal) {
-        // Retarget new start
+      if (!evaluatePath(startCell, { row, col })) {
+        // Retarget new start if not on a valid line
         setStartCell({ row, col });
         setHoverPath([{ row, col }]);
-        return;
       }
-
-      const length = Math.max(Math.abs(dRow), Math.abs(dCol)) + 1;
-      const path: { row: number; col: number }[] = [];
-      let selectedLetters = '';
-
-      for (let i = 0; i < length; i++) {
-        const r = startCell.row + (i * stepRow);
-        const c = startCell.col + (i * stepCol);
-        path.push({ row: r, col: c });
-        selectedLetters += gameData.grid[r][c];
-      }
-
-      const reversedLetters = selectedLetters.split('').reverse().join('');
-
-      // Check if matches any placed word that is not yet found
-      const matched = gameData.placedWords.find(pw => 
-        !foundWords.has(pw.word) && (pw.word === selectedLetters || pw.word === reversedLetters)
-      );
-
-      if (matched) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        playCorrectWord();
-        const nextFoundWords = new Set(foundWords);
-        nextFoundWords.add(matched.word);
-        setFoundWords(nextFoundWords);
-
-        const colorIndex = foundPaths.length % PATH_COLORS.length;
-        setFoundPaths(prev => [...prev, { path, color: PATH_COLORS[colorIndex] }]);
-
-        updateQuestProgress('words', 1);
-        updateStats({ wordsGuessed: 1 });
-
-        // Check if all words found
-        if (nextFoundWords.size === gameData.placedWords.length) {
-          setIsWon(true);
-          playLevelWin();
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          markWordSearchThemeCompleted(theme.id);
-          setCompletedThemes(prev => [...prev, theme.id]);
-
-          // Reward coins
-          getCoins().then(async c => {
-            const reward = 25;
-            const newCoins = c + reward;
-            setCoins(newCoins);
-            await updateCoinsStorage(newCoins);
-          });
-
-          setTimeout(() => {
-            setShowWinModal(true);
-          }, 600);
-        }
-      } else {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      }
-
-      setStartCell(null);
-      setHoverPath([]);
     }
   };
 
@@ -189,7 +218,7 @@ export default function WordSearchScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: activeColors.background }]}>
-      <StatusBar style={currentTheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={isDarkThemeId(currentTheme) ? 'light' : 'dark'} />
 
       {/* Header */}
       <View style={[styles.header, { backgroundColor: activeColors.headerBackground, borderColor: activeColors.cellBorder }]}>
@@ -245,10 +274,29 @@ export default function WordSearchScreen() {
                               ? '#FAB005'
                               : activeColors.cellBackground,
                             borderColor: activeColors.cellBorder,
-                          }
+                          },
+                          Platform.OS === 'web' && ({ userSelect: 'none' } as any),
                         ]}
                         activeOpacity={0.6}
                         onPress={() => handleCellPress(rIdx, cIdx)}
+                        {...(Platform.OS === 'web'
+                          ? ({
+                              onPointerDown: () => {
+                                if (isWon || !gameData) return;
+                                isDraggingRef.current = true;
+                                dragStartRef.current = { row: rIdx, col: cIdx };
+                                dragEndRef.current = { row: rIdx, col: cIdx };
+                                setStartCell({ row: rIdx, col: cIdx });
+                                setHoverPath([{ row: rIdx, col: cIdx }]);
+                              },
+                              onPointerEnter: () => {
+                                if (!isDraggingRef.current || !dragStartRef.current) return;
+                                dragEndRef.current = { row: rIdx, col: cIdx };
+                                const path = computeLinePath(dragStartRef.current, { row: rIdx, col: cIdx });
+                                setHoverPath(path || [dragStartRef.current]);
+                              },
+                            } as any)
+                          : {})}
                       >
                         <Text
                           style={[
@@ -316,7 +364,7 @@ export default function WordSearchScreen() {
             </Text>
 
             <View style={[styles.rewardBadge, { backgroundColor: '#FFF9DB', borderColor: '#FAB005' }]}>
-              <Text style={styles.rewardText}>ჯილდო: +25 💰</Text>
+              <Text style={styles.rewardText}>ჯილდო: +15 💰</Text>
             </View>
 
             <Text style={[styles.winTimeText, { color: '#868E96' }]}>დრო: {formatTime(timeSeconds)}</Text>
@@ -454,6 +502,9 @@ const styles = StyleSheet.create({
   content: {
     padding: 16,
     alignItems: 'center',
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   gridCard: {
     padding: 10,

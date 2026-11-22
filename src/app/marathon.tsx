@@ -8,7 +8,7 @@ import ConfettiCannon from 'react-native-confetti-cannon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MARATHON_WORDS, MarathonWord } from '../data/marathonWords';
 import { useAppStore } from '../store/useAppStore';
-import { Themes } from '../theme';
+import { Themes, isDarkThemeId } from '../theme';
 import { playClick, playCorrectWord, playLevelWin } from '../utils/audio';
 import { getCoins, setCoins as updateCoinsStorage } from '../utils/storage';
 
@@ -18,7 +18,7 @@ export default function MarathonScreen() {
   const router = useRouter();
   const { currentTheme } = useAppStore();
   const theme = Themes[currentTheme].colors;
-  const isDark = currentTheme === 'dark';
+  const isDark = isDarkThemeId(currentTheme);
   const { width } = useWindowDimensions();
 
   // Game state
@@ -39,6 +39,8 @@ export default function MarathonScreen() {
   const [floatingBonus, setFloatingBonus] = useState<string | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isTransitioningRef = useRef(false);
   const bonusAnim = useRef(new Animated.Value(0)).current;
 
   // Load High Score on mount
@@ -60,6 +62,7 @@ export default function MarathonScreen() {
 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
     };
   }, []);
 
@@ -76,13 +79,15 @@ export default function MarathonScreen() {
         AsyncStorage.setItem(MARATHON_BEST_KEY, score.toString());
       }
 
-      // Reward coins based on score (e.g. 1 coin per 50 score, min 5)
-      const earnedCoins = Math.max(5, Math.floor(score / 50));
-      getCoins().then((c) => {
-        updateCoinsStorage(c + earnedCoins);
-      });
+      // Reward coins only if at least 1 word was solved
+      if (wordsCompleted > 0) {
+        const earnedCoins = Math.max(5, Math.floor(score / 50));
+        getCoins().then((c) => {
+          updateCoinsStorage(c + earnedCoins);
+        });
+      }
     }
-  }, [timeLeft, isGameOver, score, highScore]);
+  }, [timeLeft, isGameOver, score, highScore, wordsCompleted]);
 
   // Show floating bonus animation
   const showBonus = (text: string) => {
@@ -108,7 +113,8 @@ export default function MarathonScreen() {
 
   // Tile press
   const handleTilePress = (tileIndex: number) => {
-    if (isGameOver || selectedTileIndexes.includes(tileIndex)) return;
+    if (isGameOver || isTransitioningRef.current || selectedTileIndexes.includes(tileIndex)) return;
+    if (selectedTileIndexes.length >= currentQ.word.length) return;
     playClick();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
@@ -139,16 +145,22 @@ export default function MarathonScreen() {
         showBonus(`+${timeBonus}წმ • +${points} ქულა!`);
 
         // Advance to next word
-        setTimeout(() => {
+        isTransitioningRef.current = true;
+        if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
+        transitionTimeoutRef.current = setTimeout(() => {
           setSelectedTileIndexes([]);
           setWordIndex((i) => (i + 1) % shuffledQuestions.length);
+          isTransitioningRef.current = false;
         }, 200);
       } else {
         // Incorrect
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setCombo(0);
-        setTimeout(() => {
+        isTransitioningRef.current = true;
+        if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
+        transitionTimeoutRef.current = setTimeout(() => {
           setSelectedTileIndexes([]);
+          isTransitioningRef.current = false;
         }, 300);
       }
     }
@@ -181,6 +193,9 @@ export default function MarathonScreen() {
     setTimeLeft(45);
     setIsGameOver(false);
     setIsNewHigh(false);
+    setSelectedTileIndexes([]);
+    isTransitioningRef.current = false;
+    if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
     setShuffledQuestions([...MARATHON_WORDS].sort(() => Math.random() - 0.5));
     setWordIndex(0);
 
@@ -264,7 +279,7 @@ export default function MarathonScreen() {
       {/* QUESTION CARD */}
       <View style={[styles.card, { backgroundColor: theme.headerBackground, borderColor: theme.cellBorder }]}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardTag}>შეკითხვა #{wordsCompleted + 1}</Text>
+          <Text style={styles.cardTag}>შეკითხვა #{wordIndex + 1}</Text>
           <TouchableOpacity style={styles.skipBtn} onPress={handleSkip} activeOpacity={0.7}>
             <Text style={styles.skipBtnText}>გამოტოვება (-4წმ) ⏩</Text>
           </TouchableOpacity>
@@ -357,9 +372,11 @@ export default function MarathonScreen() {
               <Text style={styles.finalWordsGuessed}>გამოცნობილია: {wordsCompleted} სიტყვა</Text>
             </View>
 
-            <View style={styles.rewardBanner}>
-              <Text style={styles.rewardBannerText}>💰 მიღებულია: +{Math.max(5, Math.floor(score / 50))} მონეტა</Text>
-            </View>
+            {wordsCompleted > 0 && (
+              <View style={styles.rewardBanner}>
+                <Text style={styles.rewardBannerText}>💰 მიღებულია: +{Math.max(5, Math.floor(score / 50))} მონეტა</Text>
+              </View>
+            )}
 
             <View style={styles.modalBtnRow}>
               <TouchableOpacity
