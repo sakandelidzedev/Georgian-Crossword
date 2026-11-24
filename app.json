@@ -15,14 +15,14 @@
     },
     "ios": {
       "bundleIdentifier": "com.sakandelidze.crossword",
-      "buildNumber": "22",
+      "buildNumber": "24",
       "icon": "./assets/images/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "versionCode": 17,
+      "versionCode": 19,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
